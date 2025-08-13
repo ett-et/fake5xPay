@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>廠商管理後台 - 5xPay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-welcome {
+            color: white;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .stat-card:nth-child(5) {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .recent-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .view-all-btn {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .view-all-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #cce7ff;
+            color: #004085;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .action-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.1);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .action-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .action-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .revenue-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .revenue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .revenue-amount {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .revenue-period {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .revenue-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .revenue-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .revenue-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* 核銷商品模態視窗樣式 */
+        .verification-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ff5252;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .verification-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            border-color: #667eea;
+        }
+
+        .camera-section {
+            text-align: center;
+        }
+
+        .camera-container {
+            position: relative;
+            display: inline-block;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f0f0f0;
+            margin-bottom: 1rem;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .scan-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .scan-frame {
+            width: 200px;
+            height: 200px;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            position: relative;
+            animation: scan-pulse 2s infinite;
+        }
+
+        @keyframes scan-pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .scan-instruction {
+            color: white;
+            font-weight: bold;
+            margin-top: 1rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .code-input-section {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .scan-result, .verification-result {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .result-info {
+            margin-bottom: 2rem;
+        }
+
+        .result-info p {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-info p:last-child {
+            border-bottom: none;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* 訂單詳情模態視窗 */
+        .detail-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; padding:1rem; }
+        .detail-modal .modal-content { background:#fff; border-radius:16px; width:100%; max-width:720px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.15); }
+        .detail-modal .modal-header { display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.5rem; border-bottom:1px solid #eee; }
+        .detail-modal .modal-title { font-size:1.25rem; font-weight:700; color:#333; }
+        .detail-modal .close-btn { background:#ff6b6b; color:#fff; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1rem; display:inline-flex; align-items:center; justify-content:center; }
+        .detail-modal .modal-body { padding:1.25rem 1.5rem 1.5rem; }
+        .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem 1.5rem; }
+        .detail-item { background:#f8f9fa; border-radius:10px; padding:0.9rem 1rem; }
+        .detail-label { font-size:0.85rem; color:#666; margin-bottom:0.25rem; }
+        .detail-value { font-weight:600; color:#333; }
+
+        /* 已售產品管理樣式 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 1rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .sales-summary {
+            margin-bottom: 2rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .summary-card:nth-child(1) { border-left: 5px solid #ff6b6b; }
+        .summary-card:nth-child(2) { border-left: 5px solid #28a745; }
+        .summary-card:nth-child(3) { border-left: 5px solid #667eea; }
+        .summary-card:nth-child(4) { border-left: 5px solid #ffc107; }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            background: #f8f9fa;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .summary-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .summary-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-detail {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .sales-table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sales-table th {
+            background: #f8f9fa;
+            padding: 1.5rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+        }
+
+        .sales-table td {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .sales-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .order-id {
+            font-family: monospace;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .product-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .product-code {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .status-verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-verify {
+            background: #28a745;
+            color: white;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            margin-right: 0.5rem;
+        }
+
+        .btn-verify:hover {
+            background: #218838;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .pagination-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .pagination-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .nav-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+
+            .modal-header, .modal-body {
+                padding: 1rem;
+            }
+
+            .verification-tabs {
+                flex-direction: column;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+
+            #video {
+                max-width: 100%;
+                height: 250px;
+            }
+
+            .scan-frame {
+                width: 150px;
+                height: 150px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .sales-table-container {
+                overflow-x: auto;
+            }
+
+            .sales-table {
+                min-width: 800px;
+            }
+
+            .pagination {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">5xPay廠商後台</div>
+            <div class="nav-actions">
+                <span class="user-welcome">歡迎，科技公司 (王經理)</span>
+                <button class="logout-btn" onclick="logout()">登出</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active">📊 總覽儀表板</a></li>
+                    <li><a href="finance-management.html">💰 帳務查詢</a></li>
+                    <li><a href="product-management.html">💳 收款頁管理</a></li>
+                    <li><a href="sold-products-management.html">📦 已售產品管理</a></li>
+                    <li><a href="verification.html">🔍 核銷商品</a></li>
+                    <li><a href="#">⚙️ 帳戶設定</a></li>
+                    <li><a href="#">🔧 金流設定</a></li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <h1 class="page-title">營運總覽</h1>
+
+                <div class="revenue-card">
+                    <div class="revenue-header">
+                        <div>
+                            <h3>本月營收</h3>
+                            <div class="revenue-amount">NT$ 2,847,560</div>
+                            <div class="revenue-period">2024年1月 (較上月成長 +15.3%)</div>
+                        </div>
+                        <div class="revenue-actions">
+                            <button class="revenue-btn">提領</button>
+                            <button class="revenue-btn">對帳單</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">1,247</div>
+                        <div class="stat-label">總訂單數</div>
+                        <div class="stat-change">↗ +12.5% vs 上月</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">23</div>
+                        <div class="stat-label">待處理訂單</div>
+                        <div class="stat-change">需要立即處理</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">商品總數</div>
+                        <div class="stat-change">5 個商品庫存不足</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">4.7</div>
+                        <div class="stat-label">平均評分</div>
+                        <div class="stat-change">基於 892 則評價</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">2.8%</div>
+                        <div class="stat-label">手續費率</div>
+                        <div class="stat-change">5xPay 優惠費率</div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h3 class="chart-title">銷售趨勢 (最近30天)</h3>
+                        <div class="chart-placeholder">
+                            📈<br>
+                            <small>銷售額趨勢圖<br>最高峰：1/15 NT$ 125,600<br>平均日銷售：NT$ 91,500</small>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">熱門商品</h3>
+                        <div class="chart-placeholder">
+                            🏆<br>
+                            <small>商品銷量排行<br>1. iPhone 15 Pro<br>2. AirPods Pro<br>3. Apple Watch</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <div class="section-header">
+                        <h2 class="section-title">最新訂單</h2>
+                        <a href="#" class="view-all-btn">查看全部</a>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>訂單編號</th>
+                                    <th>客戶</th>
+                                    <th>商品</th>
+                                    <th>金額</th>
+                                    <th>狀態</th>
+                                    <th>下單時間</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#5XP202401150001</td>
+                                    <td>王小明</td>
+                                    <td>iPhone 15 Pro 128GB</td>
+                                    <td>NT$ 35,900</td>
+                                    <td><span class="status-badge status-completed">已完成</span></td>
+                                    <td>2024/01/15 14:30</td>
+                                    <td><button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401150001')">詳情</button></td>
+                                </tr>
+                                <tr>
+                                    <td>#5XP202401150002</td>
+                                    <td>李小華</td>
+                                    <td>AirPods Pro (第3代)</td>
+                                    <td>NT$ 7,490</td>
+                                    <td><span class="status-badge status-processing">處理中</span></td>
+                                    <td>2024/01/15 11:20</td>
+                                    <td><button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401150002')">詳情</button></td>
+                                </tr>
+                                <tr>
+                                    <td>#5XP202401150003</td>
+                                    <td>張大同</td>
+                                    <td>Apple Watch Series 9</td>
+                                    <td>NT$ 12,900</td>
+                                    <td><span class="status-badge status-pending">待處理</span></td>
+                                    <td>2024/01/15 09:15</td>
+                                    <td><button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401150003')">詳情</button></td>
+                                </tr>
+                                <tr>
+                                    <td>#5XP202401140004</td>
+                                    <td>陳美玲</td>
+                                    <td>MacBook Air M2</td>
+                                    <td>NT$ 35,900</td>
+                                    <td><span class="status-badge status-completed">已完成</span></td>
+                                    <td>2024/01/14 16:45</td>
+                                    <td><button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401140004')">詳情</button></td>
+                                </tr>
+                                <tr>
+                                    <td>#5XP202401140005</td>
+                                    <td>林志明</td>
+                                    <td>iPad Pro 11"</td>
+                                    <td>NT$ 25,900</td>
+                                    <td><span class="status-badge status-cancelled">已取消</span></td>
+                                    <td>2024/01/14 13:22</td>
+                                    <td><button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401140005')">詳情</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <div class="section-header">
+                        <h2 class="section-title">快速操作</h2>
+                    </div>
+
+                    <div class="quick-actions">
+                        <div class="action-card">
+                            <div class="action-icon">➕</div>
+                            <div class="action-title">新增商品</div>
+                            <div class="action-desc">上架新商品到商店</div>
+                        </div>
+
+                        <div class="action-card">
+                            <div class="action-icon">📦</div>
+                            <div class="action-title">處理訂單</div>
+                            <div class="action-desc">查看並處理訂單</div>
+                        </div>
+
+                        <div class="action-card">
+                            <div class="action-icon">📊</div>
+                            <div class="action-title">銷售報表</div>
+                            <div class="action-desc">查看詳細銷售數據</div>
+                        </div>
+
+                        <div class="action-card">
+                            <div class="action-icon">💬</div>
+                            <div class="action-title">客服訊息</div>
+                            <div class="action-desc">回覆客戶問題</div>
+                        </div>
+
+                        <div class="action-card">
+                            <div class="action-icon">🎁</div>
+                            <div class="action-title">促銷活動</div>
+                            <div class="action-desc">設定優惠券和折扣</div>
+                        </div>
+
+                        <div class="action-card">
+                            <div class="action-icon">⚙️</div>
+                            <div class="action-title">商店設定</div>
+                            <div class="action-desc">管理商店基本資訊</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+
+    <!-- 訂單詳情 Modal -->
+    <div id="detailModal" class="detail-modal" onclick="if(event.target===this) closeDetailModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">訂單詳情</div>
+                <button class="close-btn" onclick="closeDetailModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-item" style="margin-bottom:1rem;">
+                    <div class="detail-label">訂單編號</div>
+                    <div id="dOrderId" class="detail-value">-</div>
+                </div>
+                <div class="detail-grid" style="margin-bottom:1rem;">
+                    <div class="detail-item">
+                        <div class="detail-label">客戶</div>
+                        <div id="dCustomer" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">狀態</div>
+                        <div id="dStatus" class="detail-value">-</div>
+                    </div>
+                </div>
+                <div class="detail-section-title">商品與交易</div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">商品</div>
+                        <div id="dProductName" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">金額</div>
+                        <div id="dAmount" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">下單時間</div>
+                        <div id="dOrderTime" class="detail-value">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            if (confirm('確定要登出嗎？')) {
+                alert('已登出，返回首頁');
+                location.href = '../../index.html';
+            }
+        }
+
+        // 快速操作卡片點擊效果
+        document.querySelectorAll('.action-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const title = this.querySelector('.action-title').textContent;
+                alert(`${title}功能開發中...`);
+            });
+        });
+
+        // 營收按鈕功能
+        document.querySelector('.revenue-actions').addEventListener('click', function(e) {
+            if (e.target.classList.contains('revenue-btn')) {
+                const action = e.target.textContent;
+                alert(`${action}功能開發中...`);
+            }
+        });
+
+        // 最新訂單：點整列也可開啟詳情（但避免重複觸發按鈕）
+        document.querySelectorAll('.table tbody tr').forEach(row => {
+            row.addEventListener('click', function(e) {
+                if (e.target.closest('.btn-view')) return; // 交給按鈕處理
+                fillDetailFromRow(this);
+                openDetailModal();
+            });
+        });
+
+        // 逐張核銷（多張票券每次 +1），並即時更新 X/Y 與進度條
+        function quickVerify(orderId) {
+            if (!confirm(`確定要核銷訂單 ${orderId} 的 1 張票券嗎？`)) return;
+            const btn = event.target;
+            const row = btn.closest('tr');
+            if (!row) return;
+            const used = Number(row.getAttribute('data-used') || 0);
+            const total = Number(row.getAttribute('data-total') || 1);
+            const badge = row.querySelector('.status-badge');
+            const verifyTimeCell = row.cells[7];
+            const actionsCell = row.cells[8];
+
+            if (total > 1) {
+                const nextUsed = Math.min(used + 1, total);
+                row.setAttribute('data-used', String(nextUsed));
+                renderVoucherUsage(row);
+
+                const now = new Date();
+                verifyTimeCell.textContent = now.toLocaleString('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+                if (nextUsed >= total) {
+                    badge.textContent = '核銷完畢';
+                    badge.className = 'status-badge status-verified';
+                    actionsCell.innerHTML = `<button class="action-btn btn-view" onclick="viewOrderDetail('${orderId}')">詳情</button>`;
+                } else {
+                    badge.textContent = `${nextUsed}/${total}`;
+                    badge.className = 'status-badge status-processing';
+                }
+            } else {
+                // 單張直接核銷
+                const now = new Date();
+                verifyTimeCell.textContent = now.toLocaleString('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+                if (badge) { badge.textContent = '核銷完畢'; badge.className = 'status-badge status-verified'; }
+                actionsCell.innerHTML = `<button class=\"action-btn btn-view\" onclick=\"viewOrderDetail('${orderId}')\">詳情</button>`;
+            }
+        }
+
+        // 開啟「詳情」：從當列讀取資料並顯示 Modal
+        function viewOrderDetail(orderId) {
+            const btn = event && event.target ? event.target : null;
+            const row = btn ? btn.closest('tr') : null;
+            if (!row) return;
+            fillDetailFromRow(row);
+            openDetailModal();
+        }
+
+        function fillDetailFromRow(row) {
+            const orderIdText = row.cells[0]?.textContent.trim() || '-';
+            const customer = row.cells[1]?.textContent.trim() || '-';
+            const productName = row.cells[2]?.textContent.trim() || '-';
+            const amount = row.cells[3]?.textContent.trim() || '-';
+            const status = row.querySelector('.status-badge')?.textContent.trim() || '-';
+            const orderTime = row.cells[5]?.textContent.trim() || '-';
+
+            document.getElementById('dOrderId').textContent = orderIdText;
+            document.getElementById('dCustomer').textContent = customer;
+            document.getElementById('dProductName').textContent = productName;
+            document.getElementById('dAmount').textContent = amount;
+            document.getElementById('dStatus').textContent = status;
+            document.getElementById('dOrderTime').textContent = orderTime;
+        }
+
+        function openDetailModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal) modal.style.display = 'flex';
+            document.addEventListener('keydown', escCloseDetailModal);
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal) modal.style.display = 'none';
+            document.removeEventListener('keydown', escCloseDetailModal);
+        }
+
+        function escCloseDetailModal(e) {
+            if (e.key === 'Escape') closeDetailModal();
+        }
+        function renderVoucherUsage(row) {
+            const total = Number(row.getAttribute('data-total') || 0);
+            const used = Number(row.getAttribute('data-used') || 0);
+            const usedEl = row.querySelector('.used-count');
+            const totalEl = row.querySelector('.total-count');
+            const bar = row.querySelector('.progress-bar');
+            if (usedEl) usedEl.textContent = String(used);
+            if (totalEl) totalEl.textContent = String(total);
+            if (bar) bar.style.width = total > 0 ? Math.round((used/total)*100) + '%' : '0%';
+            const badge = row.querySelector('.status-badge');
+            if (badge) {
+                if (total > 1) {
+                    if (used >= total) { badge.textContent = '核銷完畢'; badge.className = 'status-badge status-verified'; }
+                    else { badge.textContent = `${used}/${total}`; badge.className = 'status-badge status-processing'; }
+                } else {
+                    if (used >= total) { badge.textContent = '核銷完畢'; badge.className = 'status-badge status-verified'; }
+                }
+            }
+            // 更新「數量」欄（第 4 欄）為分數或核銷完畢
+            try {
+              const qtyCell = row.cells[3];
+              if (qtyCell && total > 0) {
+                qtyCell.textContent = used >= total ? '核銷完畢' : `${used}/${total}`;
+              }
+            } catch(e) {}
+
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('#salesTableBody tr[data-total]').forEach(renderVoucherUsage);
+        });
+    </script>
+</body>
+</html>

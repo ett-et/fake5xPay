@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>收款頁管理 - 5xPay廠商後台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-welcome {
+            color: white;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 1rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: #333;
+        }
+
+        .add-product-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-product-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .product-form {
+            display: none;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .close-form-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .form-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .image-upload {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .image-upload.dragover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .image-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .product-list {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .list-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .product-item {
+            display: grid;
+            grid-template-columns: 80px 1fr 120px 120px 150px;
+            gap: 1rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .product-item:hover {
+            background: #f8f9fa;
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            background: #e9ecef;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #666;
+        }
+
+        .product-info h4 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .product-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .product-price {
+            font-weight: bold;
+            color: #ff6b6b;
+            font-size: 1.1rem;
+        }
+
+        .product-stock {
+            text-align: center;
+        }
+
+        .stock-low {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-edit:hover {
+            background: #e0a800;
+        }
+
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #138496;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .payment-url-section {
+            grid-column: 1 / -1;
+            background: #f0f8ff;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .url-display {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            color: #333;
+        }
+
+        .url-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-copy {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #138496;
+        }
+
+        .btn-open {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-open:hover {
+            background: #218838;
+        }
+
+        /* 核銷商品模態視窗樣式 */
+        .verification-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ff5252;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .verification-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            border-color: #667eea;
+        }
+
+        .camera-section {
+            text-align: center;
+        }
+
+        .camera-container {
+            position: relative;
+            display: inline-block;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #f0f0f0;
+            margin-bottom: 1rem;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .scan-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .scan-frame {
+            width: 200px;
+            height: 200px;
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            position: relative;
+            animation: scan-pulse 2s infinite;
+        }
+
+        @keyframes scan-pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .scan-instruction {
+            color: white;
+            font-weight: bold;
+            margin-top: 1rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .code-input-section {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .scan-result, .verification-result {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .result-info {
+            margin-bottom: 2rem;
+        }
+
+        .result-info p {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-info p:last-child {
+            border-bottom: none;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-item {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+                text-align: center;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .url-display {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .url-actions {
+                justify-content: center;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+
+            .modal-header, .modal-body {
+                padding: 1rem;
+            }
+
+            .verification-tabs {
+                flex-direction: column;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+
+            #video {
+                max-width: 100%;
+                height: 250px;
+            }
+
+            .scan-frame {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">5xPay廠商後台</div>
+            <div class="nav-actions">
+                <span class="user-welcome">歡迎，科技公司 (王經理)</span>
+                <button class="logout-btn" onclick="logout()">登出</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="merchant-dashboard.html">📊 總覽儀表板</a></li>
+                    <li><a href="finance-management.html">💰 帳務查詢</a></li>
+                    <li><a href="#" class="active">💳 收款頁管理</a></li>
+                    <li><a href="sold-products-management.html">📦 已售產品管理</a></li>
+                    <li><a href="verification.html">🔍 核銷商品</a></li>
+                    <li><a href="#">⚙️ 帳戶設定</a></li>
+                    <li><a href="#">🔧 金流設定</a></li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <div class="page-header">
+                    <h1 class="page-title">收款頁管理</h1>
+                    <button class="add-product-btn" onclick="showAddForm()">+ 建立收款頁</button>
+                </div>
+
+                <!-- 建立收款頁表單 -->
+                <div class="product-form" id="productForm">
+                    <div class="form-header">
+                        <h2 class="form-title">建立收款頁</h2>
+                        <button class="close-form-btn" onclick="hideAddForm()">✕ 關閉</button>
+                    </div>
+
+                    <form id="addProductForm">
+                        <div class="form-grid">
+                            <!-- 收款頁資訊 -->
+                            <div class="form-section">
+                                <h3 class="section-title">收款頁資訊</h3>
+                                
+                                <div class="form-group">
+                                    <label for="productName">收款頁標題 *</label>
+                                    <input type="text" id="productName" name="productName" placeholder="請輸入收款頁標題" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="category">收款類型 *</label>
+                                    <select id="category" name="category" required>
+                                        <option value="">請選擇類型</option>
+                                        <option value="product">商品銷售</option>
+                                        <option value="service">服務收費</option>
+                                        <option value="donation">捐款募資</option>
+                                        <option value="subscription">訂閱服務</option>
+                                        <option value="event">活動報名</option>
+                                        <option value="other">其他</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="brand">收款人/機構</label>
+                                    <input type="text" id="brand" name="brand" placeholder="請輸入收款人或機構名稱">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="description">收款說明</label>
+                                    <textarea id="description" name="description" placeholder="請輸入收款用途說明"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- 收款設定 -->
+                            <div class="form-section">
+                                <h3 class="section-title">收款設定</h3>
+                                
+                                <div class="form-group">
+                                    <label for="price">收款金額 (NT$) *</label>
+                                    <input type="number" id="price" name="price" placeholder="0" min="0" step="0.01" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="originalPrice">建議金額 (NT$)</label>
+                                    <input type="number" id="originalPrice" name="originalPrice" placeholder="0" min="0" step="0.01">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="stock">收款次數限制</label>
+                                    <input type="number" id="stock" name="stock" placeholder="0 (無限制)" min="0">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="sku">收款頁代碼</label>
+                                    <input type="text" id="sku" name="sku" placeholder="系統自動生成" readonly>
+                                </div>
+                            </div>
+
+                            <!-- 收款頁圖片 -->
+                            <div class="form-section">
+                                <h3 class="section-title">收款頁圖片</h3>
+                                
+                                <div class="image-upload" onclick="document.getElementById('imageInput').click()">
+                                    <div class="upload-icon">🖼️</div>
+                                    <div class="upload-text">點擊上傳或拖曳圖片到此處</div>
+                                    <small>支援 JPG、PNG 格式，建議尺寸 1200x630px</small>
+                                    <input type="file" id="imageInput" multiple accept="image/*" style="display: none;">
+                                </div>
+
+                                <div class="image-preview" id="imagePreview"></div>
+                            </div>
+
+                            <!-- 收款頁設定 -->
+                            <div class="form-section">
+                                <h3 class="section-title">收款頁設定</h3>
+                                
+                                <div class="form-group">
+                                    <label for="weight">到期時間</label>
+                                    <input type="datetime-local" id="weight" name="weight">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="dimensions">允許金額範圍 (NT$)</label>
+                                    <input type="text" id="dimensions" name="dimensions" placeholder="例：100-10000">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="material">收款成功頁面訊息</label>
+                                    <input type="text" id="material" name="material" placeholder="謝謝您的付款！">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="warranty">收款頁狀態</label>
+                                    <select id="warranty" name="warranty">
+                                        <option value="active">啟用</option>
+                                        <option value="inactive">停用</option>
+                                        <option value="scheduled">排程啟用</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 表單按鈕 -->
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="hideAddForm()">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="previewProduct()">預覽收款頁</button>
+                                <button type="submit" class="btn btn-success">儲存收款頁</button>
+                            </div>
+
+                            <!-- 收款頁網址區域 -->
+                            <div class="payment-url-section" id="paymentUrlSection" style="display: none;">
+                                <h3 class="section-title">收款頁網址</h3>
+                                <div class="url-display">
+                                    <input type="text" id="paymentUrl" class="url-input" readonly placeholder="收款頁網址將在儲存後顯示">
+                                    <div class="url-actions">
+                                        <button type="button" class="btn btn-copy" onclick="copyUrl()">複製網址</button>
+                                        <button type="button" class="btn btn-open" onclick="openUrl()">開啟收款頁</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 收款頁列表 -->
+                <div class="product-list">
+                    <div class="list-header">
+                        收款頁列表 (共 3 個收款頁)
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-image">📱</div>
+                        <div class="product-info">
+                            <h4>iPhone 15 Pro 手機銷售</h4>
+                            <p>蘋果手機線上訂購收款頁</p>
+                            <small>代碼: PAY001-IP15P</small>
+                        </div>
+                        <div class="product-price">NT$ 35,900</div>
+                        <div class="product-stock">收款: 25 次</div>
+                        <div class="product-actions">
+                            <button class="action-btn btn-edit">編輯</button>
+                            <button class="action-btn btn-view" onclick="viewProduct()">預覽</button>
+                            <button class="action-btn btn-delete">刪除</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-image">💵</div>
+                        <div class="product-info">
+                            <h4>教育訓練課程費用</h4>
+                            <p>線上課程報名費用收款</p>
+                            <small>代碼: PAY002-EDU</small>
+                        </div>
+                        <div class="product-price">NT$ 3,500</div>
+                        <div class="product-stock">收款: 48 次</div>
+                        <div class="product-actions">
+                            <button class="action-btn btn-edit">編輯</button>
+                            <button class="action-btn btn-view" onclick="viewProduct()">預覽</button>
+                            <button class="action-btn btn-delete">刪除</button>
+                        </div>
+                    </div>
+
+                    <div class="product-item">
+                        <div class="product-image">❤️</div>
+                        <div class="product-info">
+                            <h4>慈善捐款募資</h4>
+                            <p>幫助弱勢家庭慈善捐款</p>
+                            <small>代碼: PAY003-DONATE</small>
+                        </div>
+                        <div class="product-price">不限金額</div>
+                        <div class="product-stock stock-low">收款: 156 次</div>
+                        <div class="product-actions">
+                            <button class="action-btn btn-edit">編輯</button>
+                            <button class="action-btn btn-view" onclick="viewProduct()">預覽</button>
+                            <button class="action-btn btn-delete">刪除</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 核銷商品模態視窗 -->
+    <div class="verification-modal" id="verificationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>核銷商品</h2>
+                <button class="close-btn" onclick="closeVerificationModal()">✕</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="verification-tabs">
+                    <button class="tab-btn active" onclick="switchTab('qr')">QR碼掃描</button>
+                    <button class="tab-btn" onclick="switchTab('code')">輸入驗證碼</button>
+                </div>
+
+                <!-- QR碼掃描區域 -->
+                <div class="tab-content" id="qrTab">
+                    <div class="camera-section">
+                        <div class="camera-container">
+                            <video id="video" autoplay playsinline></video>
+                            <div class="scan-overlay">
+                                <div class="scan-frame"></div>
+                                <p class="scan-instruction">請將QR碼對準掃描框</p>
+                            </div>
+                        </div>
+                        <div class="camera-controls">
+                            <button class="btn btn-primary" id="startCamera">開啟相機</button>
+                            <button class="btn btn-secondary" id="stopCamera" style="display: none;">關閉相機</button>
+                        </div>
+                    </div>
+                    <div class="scan-result" id="scanResult" style="display: none;">
+                        <h3>掃描結果</h3>
+                        <div class="result-info">
+                            <p><strong>驗證碼：</strong><span id="scannedCode"></span></p>
+                            <p><strong>商品：</strong><span id="scannedProduct"></span></p>
+                            <p><strong>訂單編號：</strong><span id="scannedOrder"></span></p>
+                        </div>
+                        <div class="result-actions">
+                            <button class="btn btn-success" onclick="confirmVerification()">確認核銷</button>
+                            <button class="btn btn-secondary" onclick="rescanQR()">重新掃描</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 驗證碼輸入區域 -->
+                <div class="tab-content" id="codeTab" style="display: none;">
+                    <div class="code-input-section">
+                        <div class="input-group">
+                            <label for="verificationCode">請輸入核銷驗證碼</label>
+                            <input type="text" id="verificationCode" placeholder="例：5XP-ABCD-1234" maxlength="20">
+                            <button class="btn btn-primary" onclick="verifyCode()">驗證</button>
+                        </div>
+                        <div class="verification-result" id="codeResult" style="display: none;">
+                            <h3>驗證結果</h3>
+                            <div class="result-info">
+                                <p><strong>驗證碼：</strong><span id="verifiedCode"></span></p>
+                                <p><strong>商品：</strong><span id="verifiedProduct"></span></p>
+                                <p><strong>訂單編號：</strong><span id="verifiedOrder"></span></p>
+                                <p><strong>狀態：</strong><span id="verificationStatus"></span></p>
+                            </div>
+                            <div class="result-actions">
+                                <button class="btn btn-success" onclick="confirmCodeVerification()">確認核銷</button>
+                                <button class="btn btn-secondary" onclick="clearCodeInput()">重新輸入</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            if (confirm('確定要登出嗎？')) {
+                alert('已登出，返回首頁');
+                location.href = '../../index.html';
+            }
+        }
+
+        function showAddForm() {
+            document.getElementById('productForm').style.display = 'block';
+            document.querySelector('.add-product-btn').style.display = 'none';
+        }
+
+        function hideAddForm() {
+            document.getElementById('productForm').style.display = 'none';
+            document.querySelector('.add-product-btn').style.display = 'block';
+            document.getElementById('addProductForm').reset();
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('paymentUrlSection').style.display = 'none';
+        }
+
+        function previewProduct() {
+            const productName = document.getElementById('productName').value;
+            if (!productName) {
+                alert('請先填寫收款頁標題');
+                return;
+            }
+            
+            // 生成預覽網址
+            const paymentId = generatePaymentId();
+            const baseUrl = window.location.origin + window.location.pathname.replace('pages/merchant/product-management.html', '');
+            const previewUrl = `${baseUrl}pages/payment/product-page.html?id=${paymentId}`;
+            
+            // 開啟新視窗顯示收款頁
+            window.open(previewUrl, '_blank');
+        }
+
+        function viewProduct() {
+            window.open('../payment/product-page.html', '_blank');
+        }
+
+        // 圖片上傳功能
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            handleImageUpload(e.target.files);
+        });
+
+        // 拖拽上傳功能
+        const uploadArea = document.querySelector('.image-upload');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('dragover');
+            handleImageUpload(e.dataTransfer.files);
+        });
+
+        function handleImageUpload(files) {
+            const preview = document.getElementById('imagePreview');
+            
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'preview-item';
+                        previewItem.innerHTML = `
+                            <img src="${e.target.result}" alt="預覽圖">
+                            <button type="button" class="remove-image" onclick="this.parentElement.remove()">×</button>
+                        `;
+                        preview.appendChild(previewItem);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // 表單提交
+        document.getElementById('addProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const productData = Object.fromEntries(formData);
+            
+            if (!productData.productName || !productData.price) {
+                alert('請填寫所有必填欄位');
+                return;
+            }
+            
+            // 生成收款頁ID和網址
+            const paymentId = generatePaymentId();
+            const baseUrl = window.location.origin + window.location.pathname.replace('pages/merchant/product-management.html', '');
+            const paymentUrl = `${baseUrl}pages/payment/product-page.html?id=${paymentId}`;
+            
+            // 顯示成功訊息和網址
+            document.getElementById('paymentUrl').value = paymentUrl;
+            document.getElementById('paymentUrlSection').style.display = 'block';
+            
+            // 滾動到網址區域
+            document.getElementById('paymentUrlSection').scrollIntoView({ behavior: 'smooth' });
+            
+            // 這裡可以加入實際的API呼叫
+            console.log('收款頁資料：', productData);
+            console.log('收款頁網址：', paymentUrl);
+        });
+
+        // 生成收款頁ID
+        function generatePaymentId() {
+            const timestamp = Date.now().toString(36);
+            const random = Math.random().toString(36).substr(2, 5);
+            return `PAY-${timestamp}-${random}`.toUpperCase();
+        }
+
+        // 複製網址功能
+        function copyUrl() {
+            const urlInput = document.getElementById('paymentUrl');
+            urlInput.select();
+            urlInput.setSelectionRange(0, 99999); // 移動端支援
+            
+            try {
+                document.execCommand('copy');
+                alert('網址已複製到剪貼簿！');
+            } catch (err) {
+                // 使用新的 Clipboard API
+                navigator.clipboard.writeText(urlInput.value).then(function() {
+                    alert('網址已複製到剪貼簿！');
+                }, function(err) {
+                    alert('複製失敗，請手動複製網址');
+                });
+            }
+        }
+
+        // 開啟收款頁
+        function openUrl() {
+            const url = document.getElementById('paymentUrl').value;
+            window.open(url, '_blank');
+        }
+
+        // 側邊欄菜單點擊效果
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.href.includes('#')) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // 動作按鈕功能
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', function() {
+                showAddForm();
+            });
+        });
+
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (confirm('確定要刪除這個收款頁嗎？')) {
+                    alert('收款頁已刪除');
+                    this.closest('.product-item').remove();
+                }
+            });
+        });
+
+        // 核銷商品功能
+        let stream = null;
+        let isScanning = false;
+
+        // 顯示核銷模態視窗
+        function showVerificationModal() {
+            document.getElementById('verificationModal').style.display = 'flex';
+            resetVerificationModal();
+        }
+
+        // 關閉核銷模態視窗
+        function closeVerificationModal() {
+            document.getElementById('verificationModal').style.display = 'none';
+            stopCamera();
+            resetVerificationModal();
+        }
+
+        // 重置模態視窗
+        function resetVerificationModal() {
+            // 重置標籤頁
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.tab-btn').classList.add('active');
+            
+            // 顯示QR碼標籤頁
+            document.getElementById('qrTab').style.display = 'block';
+            document.getElementById('codeTab').style.display = 'none';
+            
+            // 隱藏結果區域
+            document.getElementById('scanResult').style.display = 'none';
+            document.getElementById('codeResult').style.display = 'none';
+            
+            // 清空輸入框
+            document.getElementById('verificationCode').value = '';
+        }
+
+        // 切換標籤頁
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'qr') {
+                document.getElementById('qrTab').style.display = 'block';
+                document.getElementById('codeTab').style.display = 'none';
+            } else {
+                document.getElementById('qrTab').style.display = 'none';
+                document.getElementById('codeTab').style.display = 'block';
+                stopCamera();
+            }
+        }
+
+        // 開啟相機
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment' // 使用後置相機
+                    } 
+                });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                
+                document.getElementById('startCamera').style.display = 'none';
+                document.getElementById('stopCamera').style.display = 'inline-block';
+                
+                isScanning = true;
+                simulateQRScan(); // 模擬QR碼掃描
+                
+            } catch (err) {
+                alert('無法開啟相機，請檢查權限設定');
+                console.error('Camera error:', err);
+            }
+        }
+
+        // 關閉相機
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            const video = document.getElementById('video');
+            video.srcObject = null;
+            
+            document.getElementById('startCamera').style.display = 'inline-block';
+            document.getElementById('stopCamera').style.display = 'none';
+            
+            isScanning = false;
+        }
+
+        // 模擬QR碼掃描（實際應用中會使用QR碼掃描庫）
+        function simulateQRScan() {
+            if (!isScanning) return;
+            
+            // 模擬掃描到QR碼（5秒後）
+            setTimeout(() => {
+                if (isScanning) {
+                    const mockData = {
+                        code: '5XP-DEMO-' + Math.random().toString(36).substr(2, 4).toUpperCase(),
+                        product: 'iPhone 15 Pro 128GB',
+                        order: '#5XP202401150001'
+                    };
+                    
+                    showScanResult(mockData);
+                }
+            }, 5000);
+        }
+
+        // 顯示掃描結果
+        function showScanResult(data) {
+            document.getElementById('scannedCode').textContent = data.code;
+            document.getElementById('scannedProduct').textContent = data.product;
+            document.getElementById('scannedOrder').textContent = data.order;
+            
+            document.querySelector('.camera-section').style.display = 'none';
+            document.getElementById('scanResult').style.display = 'block';
+            
+            stopCamera();
+        }
+
+        // 重新掃描
+        function rescanQR() {
+            document.querySelector('.camera-section').style.display = 'block';
+            document.getElementById('scanResult').style.display = 'none';
+        }
+
+        // 確認核銷（QR碼）
+        function confirmVerification() {
+            const code = document.getElementById('scannedCode').textContent;
+            alert(`核銷成功！\n驗證碼：${code}\n商品已核銷完成`);
+            closeVerificationModal();
+        }
+
+        // 驗證輸入的驗證碼
+        function verifyCode() {
+            const code = document.getElementById('verificationCode').value.trim().toUpperCase();
+            
+            if (!code) {
+                alert('請輸入驗證碼');
+                return;
+            }
+            
+            // 模擬驗證過程
+            setTimeout(() => {
+                // 模擬驗證結果
+                const isValid = code.startsWith('5XP-') && code.length >= 8;
+                
+                if (isValid) {
+                    const mockData = {
+                        code: code,
+                        product: 'iPhone 15 Pro 128GB',
+                        order: '#5XP202401150001',
+                        status: '有效'
+                    };
+                    
+                    showCodeResult(mockData);
+                } else {
+                    alert('驗證碼無效，請檢查後重新輸入');
+                }
+            }, 1000);
+        }
+
+        // 顯示驗證碼結果
+        function showCodeResult(data) {
+            document.getElementById('verifiedCode').textContent = data.code;
+            document.getElementById('verifiedProduct').textContent = data.product;
+            document.getElementById('verifiedOrder').textContent = data.order;
+            document.getElementById('verificationStatus').textContent = data.status;
+            
+            document.querySelector('.code-input-section .input-group').style.display = 'none';
+            document.getElementById('codeResult').style.display = 'block';
+        }
+
+        // 確認核銷（驗證碼）
+        function confirmCodeVerification() {
+            const code = document.getElementById('verifiedCode').textContent;
+            alert(`核銷成功！\n驗證碼：${code}\n商品已核銷完成`);
+            closeVerificationModal();
+        }
+
+        // 清空驗證碼輸入
+        function clearCodeInput() {
+            document.querySelector('.code-input-section .input-group').style.display = 'block';
+            document.getElementById('codeResult').style.display = 'none';
+            document.getElementById('verificationCode').value = '';
+            document.getElementById('verificationCode').focus();
+        }
+
+        // 相機按鈕事件監聽
+        document.getElementById('startCamera').addEventListener('click', startCamera);
+        document.getElementById('stopCamera').addEventListener('click', stopCamera);
+
+        // 驗證碼輸入框 Enter 鍵事件
+        document.getElementById('verificationCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyCode();
+            }
+        });
+
+        // 模態視窗背景點擊關閉
+        document.getElementById('verificationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeVerificationModal();
+            }
+        });
+    </script>
+</body>
+</html>

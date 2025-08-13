@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消費者註冊 - 5xPay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 3rem;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeInUp 0.8s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            color: #ff6b6b;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .social-register {
+            margin-bottom: 1.5rem;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .social-btn:hover {
+            border-color: #ff6b6b;
+            background: #fef5f5;
+        }
+
+        .social-btn.google {
+            color: #4285f4;
+        }
+
+        .social-btn.facebook {
+            color: #1877f2;
+        }
+
+        .social-btn.line {
+            color: #06c755;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+            color: #666;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .strength-weak { color: #ff4757; }
+        .strength-medium { color: #ffa726; }
+        .strength-strong { color: #2ed573; }
+
+        .verification-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .verification-container input {
+            flex: 1;
+        }
+
+        .verify-btn {
+            padding: 15px 20px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .verify-btn:hover:not(:disabled) {
+            background: #ff5252;
+        }
+
+        .verify-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .checkbox-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            color: #666;
+            cursor: pointer;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 0.2rem;
+        }
+
+        .checkbox-group a {
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+
+        .checkbox-group a:hover {
+            text-decoration: underline;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .register-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            text-align: center;
+        }
+
+        .login-link a {
+            color: #ff6b6b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-home:hover {
+            transform: translateX(-5px);
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .verification-container {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: stretch;
+            }
+
+            .back-home {
+                position: static;
+                margin-bottom: 2rem;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="../../index.html" class="back-home">
+        ← 返回首頁
+    </a>
+
+    <div class="register-container">
+        <div class="logo">
+            <h1>5xPay</h1>
+            <p>消費者註冊</p>
+        </div>
+
+        <div class="social-register">
+            <a href="#" class="social-btn google">
+                🔍 使用 Google 快速註冊
+            </a>
+            <a href="#" class="social-btn facebook">
+                📘 使用 Facebook 快速註冊
+            </a>
+            <a href="#" class="social-btn line">
+                💬 使用 LINE 快速註冊
+            </a>
+        </div>
+
+        <div class="divider">
+            <span>或使用電子郵件註冊</span>
+        </div>
+
+        <form id="consumerRegisterForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">姓氏 *</label>
+                    <input type="text" id="firstName" name="firstName" placeholder="請輸入姓氏" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">名字 *</label>
+                    <input type="text" id="lastName" name="lastName" placeholder="請輸入名字" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">電子郵件 *</label>
+                <div class="verification-container">
+                    <input type="email" id="email" name="email" placeholder="請輸入電子郵件" required>
+                    <button type="button" class="verify-btn" id="emailVerifyBtn">發送驗證</button>
+                </div>
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="emailVerification">電子郵件驗證碼 *</label>
+                <input type="text" id="emailVerification" name="emailVerification" placeholder="請輸入6位數驗證碼" maxlength="6" required>
+                <div class="error-message" id="emailVerificationError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">手機號碼 *</label>
+                <div class="verification-container">
+                    <input type="tel" id="phone" name="phone" placeholder="請輸入手機號碼" required>
+                    <button type="button" class="verify-btn" id="phoneVerifyBtn">發送驗證</button>
+                </div>
+                <div class="error-message" id="phoneError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="phoneVerification">手機驗證碼 *</label>
+                <input type="text" id="phoneVerification" name="phoneVerification" placeholder="請輸入6位數驗證碼" maxlength="6" required>
+                <div class="error-message" id="phoneVerificationError"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="birthDate">生日</label>
+                    <input type="date" id="birthDate" name="birthDate">
+                </div>
+                <div class="form-group">
+                    <label for="gender">性別</label>
+                    <select id="gender" name="gender">
+                        <option value="">請選擇</option>
+                        <option value="male">男性</option>
+                        <option value="female">女性</option>
+                        <option value="other">其他</option>
+                        <option value="prefer_not_to_say">不願透露</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密碼 *</label>
+                <div class="password-container">
+                    <input type="password" id="password" name="password" placeholder="請輸入密碼（至少8個字元）" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password')">👁️</button>
+                </div>
+                <div class="password-strength" id="passwordStrength"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">確認密碼 *</label>
+                <div class="password-container">
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="請再次輸入密碼" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
+                </div>
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
+                    我同意 <a href="#" target="_blank">服務條款</a> 和 <a href="#" target="_blank">隱私政策</a>
+                </label>
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="agreeMarketing" name="agreeMarketing">
+                    我同意接收5xPay的行銷資訊和優惠通知
+                </label>
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="agreeAge" name="agreeAge" required>
+                    我確認已年滿18歲
+                </label>
+            </div>
+
+            <button type="submit" class="register-btn" id="registerBtn">註冊帳號</button>
+        </form>
+
+        <div class="login-link">
+            <p>已經有帳號了？ <a href="consumer-login.html">立即登入</a></p>
+        </div>
+    </div>
+
+    <script>
+        let emailVerified = false;
+        let phoneVerified = false;
+
+        function togglePassword(fieldId) {
+            const passwordInput = document.getElementById(fieldId);
+            const toggleBtn = passwordInput.nextElementSibling;
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            const strengthElement = document.getElementById('passwordStrength');
+            let strength = 0;
+            let message = '';
+
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            switch (strength) {
+                case 0:
+                case 1:
+                    message = '密碼強度：弱';
+                    strengthElement.className = 'password-strength strength-weak';
+                    break;
+                case 2:
+                case 3:
+                    message = '密碼強度：中等';
+                    strengthElement.className = 'password-strength strength-medium';
+                    break;
+                case 4:
+                case 5:
+                    message = '密碼強度：強';
+                    strengthElement.className = 'password-strength strength-strong';
+                    break;
+            }
+
+            strengthElement.textContent = message;
+        }
+
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePhone(phone) {
+            const phoneRegex = /^09\d{8}$/;
+            return phoneRegex.test(phone);
+        }
+
+        function startCountdown(btn, seconds = 60) {
+            btn.disabled = true;
+            let remainingTime = seconds;
+            
+            const updateText = () => {
+                btn.textContent = `${remainingTime}秒後重發`;
+                remainingTime--;
+                
+                if (remainingTime < 0) {
+                    btn.disabled = false;
+                    btn.textContent = '重新發送';
+                } else {
+                    setTimeout(updateText, 1000);
+                }
+            };
+            
+            updateText();
+        }
+
+        document.getElementById('password').addEventListener('input', function(e) {
+            checkPasswordStrength(e.target.value);
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = e.target.value;
+            const errorElement = document.getElementById('confirmPasswordError');
+
+            if (confirmPassword && password !== confirmPassword) {
+                errorElement.textContent = '密碼不一致';
+                errorElement.style.display = 'block';
+            } else {
+                errorElement.style.display = 'none';
+            }
+        });
+
+        document.getElementById('emailVerifyBtn').addEventListener('click', function() {
+            const email = document.getElementById('email').value;
+            const errorElement = document.getElementById('emailError');
+
+            if (!email) {
+                errorElement.textContent = '請輸入電子郵件';
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                errorElement.textContent = '電子郵件格式錯誤';
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            errorElement.style.display = 'none';
+            alert('驗證碼已發送到您的電子郵件');
+            startCountdown(this);
+        });
+
+        document.getElementById('phoneVerifyBtn').addEventListener('click', function() {
+            const phone = document.getElementById('phone').value;
+            const errorElement = document.getElementById('phoneError');
+
+            if (!phone) {
+                errorElement.textContent = '請輸入手機號碼';
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            if (!validatePhone(phone)) {
+                errorElement.textContent = '手機號碼格式錯誤（請輸入09開頭的10位數字）';
+                errorElement.style.display = 'block';
+                return;
+            }
+
+            errorElement.style.display = 'none';
+            alert('驗證碼已發送到您的手機');
+            startCountdown(this);
+        });
+
+        document.getElementById('consumerRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            if (!data.agreeTerms) {
+                alert('請同意服務條款和隱私政策');
+                return;
+            }
+
+            if (!data.agreeAge) {
+                alert('請確認您已年滿18歲');
+                return;
+            }
+
+            if (data.password !== data.confirmPassword) {
+                alert('密碼不一致');
+                return;
+            }
+
+            if (!validateEmail(data.email)) {
+                alert('電子郵件格式錯誤');
+                return;
+            }
+
+            if (!validatePhone(data.phone)) {
+                alert('手機號碼格式錯誤');
+                return;
+            }
+
+            alert('註冊成功！跳轉到消費者儀表板');
+            location.href = '../consumer/consumer-dashboard.html';
+        });
+
+        document.querySelectorAll('.social-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('社群註冊成功！跳轉到消費者儀表板');
+                location.href = '../consumer/consumer-dashboard.html';
+            });
+        });
+    </script>
+</body>
+</html>

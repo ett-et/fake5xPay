@@ -1,0 +1,1107 @@
+  <!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>已售產品管理 - 5xPay廠商後台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-welcome {
+            color: white;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 1rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: #333;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .sales-summary {
+            margin-bottom: 2rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .summary-card:nth-child(1) { border-left: 5px solid #ff6b6b; }
+        .summary-card:nth-child(2) { border-left: 5px solid #28a745; }
+        .summary-card:nth-child(3) { border-left: 5px solid #667eea; }
+        .summary-card:nth-child(4) { border-left: 5px solid #ffc107; }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            background: #f8f9fa;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .summary-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .summary-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-detail {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .sales-table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sales-table th {
+            background: #f8f9fa;
+            padding: 1.5rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+        }
+
+        .sales-table td {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .sales-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .order-id {
+            font-family: monospace;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .product-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .product-code {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-verified {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+        }
+
+        .btn-verify {
+            background: #28a745;
+            color: white;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+        }
+
+        .btn-verify:hover {
+            background: #218838;
+        }
+
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #138496;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .pagination-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .pagination-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* 訂單詳情模態視窗 */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .detail-modal .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .detail-modal .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-modal .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .detail-modal .close-btn {
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-modal .modal-body {
+            padding: 1.25rem 1.5rem 1.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem 1.5rem;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .detail-section-title {
+            font-weight: 700;
+            margin: 0.25rem 0 0.75rem;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .sales-table-container {
+                overflow-x: auto;
+            }
+
+            .sales-table {
+                min-width: 800px;
+            }
+
+            .pagination {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">5xPay廠商後台</div>
+            <div class="nav-actions">
+                <span class="user-welcome">歡迎，科技公司 (王經理)</span>
+                <button class="logout-btn" onclick="logout()">登出</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="merchant-dashboard.html">📊 總覽儀表板</a></li>
+                    <li><a href="finance-management.html">💰 帳務查詢</a></li>
+                    <li><a href="product-management.html">💳 收款頁管理</a></li>
+                    <li><a href="#" class="active">📦 已售產品管理</a></li>
+                    <li><a href="verification.html">🔍 核銷商品</a></li>
+                    <li><a href="#">⚙️ 帳戶設定</a></li>
+                    <li><a href="#">🔧 金流設定</a></li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <div class="page-header">
+                    <h1 class="page-title">已售產品管理</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-secondary" onclick="exportSalesData()">匯出資料</button>
+                        <button class="btn btn-primary" onclick="refreshSalesData()">重新整理</button>
+                    </div>
+                </div>
+
+                <!-- 統計摘要 -->
+                <div class="sales-summary">
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <div class="summary-icon">💰</div>
+                            <div class="summary-info">
+                                <h3>尚未核銷金額</h3>
+                                <div class="summary-amount">NT$ 127,800</div>
+                                <div class="summary-detail">23 筆訂單待核銷</div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">✅</div>
+                            <div class="summary-info">
+                                <h3>已核銷金額</h3>
+                                <div class="summary-amount">NT$ 2,719,760</div>
+                                <div class="summary-detail">1,224 筆訂單已核銷</div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">📊</div>
+                            <div class="summary-info">
+                                <h3>核銷率</h3>
+                                <div class="summary-amount">95.5%</div>
+                                <div class="summary-detail">較上月提升 2.3%</div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">⏰</div>
+                            <div class="summary-info">
+                                <h3>平均核銷時間</h3>
+                                <div class="summary-amount">2.3 天</div>
+                                <div class="summary-detail">較上月減少 0.8 天</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 篩選和搜尋 -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label>商品篩選</label>
+                            <select id="productFilter">
+                                <option value="">全部商品</option>
+                                <option value="phone">手機類</option>
+                                <option value="accessory">配件類</option>
+                                <option value="service">服務類</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>核銷狀態</label>
+                            <select id="statusFilter">
+                                <option value="">全部狀態</option>
+                                <option value="verified">已核銷</option>
+                                <option value="pending">待核銷</option>
+                                <option value="expired">已過期</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>時間範圍</label>
+                            <select id="timeFilter">
+                                <option value="7">最近 7 天</option>
+                                <option value="30" selected>最近 30 天</option>
+                                <option value="90">最近 90 天</option>
+                                <option value="all">全部時間</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>搜尋</label>
+                            <input type="text" id="searchInput" placeholder="搜尋訂單號、客戶名稱...">
+                        </div>
+                        <button class="btn btn-primary" onclick="applyFilters()">篩選</button>
+                        <button class="btn btn-secondary" onclick="clearFilters()">清除</button>
+                    </div>
+                </div>
+
+                <!-- 已售產品列表 -->
+                <div class="sales-table-container">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>訂單編號</th>
+                                <th>商品資訊</th>
+                                <th>客戶</th>
+                                <th>數量</th>
+                                <th>金額</th>
+                                <th>購買時間</th>
+                                <th>核銷狀態</th>
+                                <th>核銷時間</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <tr>
+                                <td><span class="order-id">#5XP202401150001</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">iPhone 15 Pro 128GB</div>
+                                        <div class="product-code">商品代碼: IP15P-128</div>
+                                    </div>
+                                </td>
+                                <td>王小明</td>
+                                <td>1</td>
+                                <td class="amount">NT$ 35,900</td>
+                                <td>2024/01/15 14:30</td>
+                                <td><span class="status-badge status-verified">已核銷</span></td>
+                                <td>2024/01/16 10:15</td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401150001')">詳情</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="order-id">#5XP202401150002</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">AirPods Pro (第3代)</div>
+                                        <div class="product-code">商品代碼: APP-3GEN</div>
+                                    </div>
+                                </td>
+                                <td>李小華</td>
+                                <td>1</td>
+                                <td class="amount">NT$ 7,490</td>
+                                <td>2024/01/15 11:20</td>
+                                <td><span class="status-badge status-pending">待核銷</span></td>
+                                <td>-</td>
+                                <td>
+                                    <button class="action-btn btn-verify" onclick="quickVerify('5XP202401150002')">快速核銷</button>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401150002')">詳情</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="order-id">#5XP202401150003</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">Apple Watch Series 9</div>
+                                        <div class="product-code">商品代碼: AWS9-41MM</div>
+                                    </div>
+                                </td>
+                                <td>張大同</td>
+                                <td>1</td>
+                                <td class="amount">NT$ 12,900</td>
+                                <td>2024/01/15 09:15</td>
+                                <td><span class="status-badge status-pending">待核銷</span></td>
+                                <td>-</td>
+                                <td>
+                                    <button class="action-btn btn-verify" onclick="quickVerify('5XP202401150003')">快速核銷</button>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401150003')">詳情</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="order-id">#5XP202401140004</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">MacBook Air M2</div>
+                                        <div class="product-code">商品代碼: MBA-M2-13</div>
+                                    </div>
+                                </td>
+                                <td>陳美玲</td>
+                                <td>1</td>
+                                <td class="amount">NT$ 35,900</td>
+                                <td>2024/01/14 16:45</td>
+                                <td><span class="status-badge status-verified">已核銷</span></td>
+                                <td>2024/01/15 09:30</td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401140004')">詳情</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="order-id">#5XP202401140005</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">教育訓練課程費用</div>
+                                        <div class="product-code">商品代碼: EDU-TRAIN</div>
+                                    </div>
+                                </td>
+                                <td>林志明</td>
+                                <td>2</td>
+                                <td class="amount">NT$ 7,000</td>
+                                <td>2024/01/14 13:22</td>
+                                <td><span class="status-badge status-expired">已過期</span></td>
+                                <td>-</td>
+                                <td>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401140005')">詳情</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="order-id">#5XP202401130006</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">iPad Pro 11"</div>
+                                        <div class="product-code">商品代碼: IPP-11-M2</div>
+                                    </div>
+                                </td>
+                                <td>周小美</td>
+                                <td>1</td>
+                                <td class="amount">NT$ 25,900</td>
+                                <td>2024/01/13 15:10</td>
+                                <td><span class="status-badge status-pending">待核銷</span></td>
+                                <td>-</td>
+                                <td>
+                                    <button class="action-btn btn-verify" onclick="quickVerify('5XP202401130006')">快速核銷</button>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401130006')">詳情</button>
+                                </td>
+                            </tr>
+                                                    <tr data-total="10" data-used="1">
+                                <td><span class="order-id">#5XP202401160007</span></td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">家樂福 1000 元電子禮券</div>
+                                        <div class="product-code">商品代碼: CRF-EGV-1000</div>
+                                    </div>
+                                </td>
+                                <td>黃小安</td>
+                                <td>1/10</td>
+                                <td class="amount">NT$ 10,000</td>
+                                <td>2024/01/16 10:00</td>
+                                <td><span class="status-badge status-pending">1/10</span></td>
+                                <td>-</td>
+                                <td>
+                                    <button class="action-btn btn-verify" onclick="quickVerify('5XP202401160007')">快速核銷</button>
+                                    <button class="action-btn btn-view" onclick="viewOrderDetail('5XP202401160007')">詳情</button>
+                                </td>
+                            </tr>
+</tbody>
+                    </table>
+                </div>
+
+                <!-- 分頁 -->
+                <div class="pagination">
+                    <button class="pagination-btn" onclick="previousPage()">« 上一頁</button>
+                    <span class="pagination-info">第 1 頁，共 15 頁 (共 874 筆記錄)</span>
+                    <button class="pagination-btn" onclick="nextPage()">下一頁 »</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 訂單詳情 Modal -->
+    <div id="detailModal" class="detail-modal" onclick="if(event.target===this) closeDetailModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">訂單詳情</div>
+                <button class="close-btn" onclick="closeDetailModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-item" style="margin-bottom:1rem;">
+                    <div class="detail-label">訂單編號</div>
+                    <div id="dOrderId" class="detail-value">-</div>
+                </div>
+
+                <div class="detail-grid" style="margin-bottom:1rem;">
+                    <div class="detail-item">
+                        <div class="detail-label">核銷狀態</div>
+                        <div id="dStatus" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">核銷時間</div>
+                        <div id="dVerifyTime" class="detail-value">-</div>
+                    </div>
+                </div>
+
+                <div class="detail-section-title">商品資訊</div>
+                <div class="detail-grid" style="margin-bottom:1rem;">
+                    <div class="detail-item">
+                        <div class="detail-label">商品名稱</div>
+                        <div id="dProductName" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">商品代碼</div>
+                        <div id="dProductCode" class="detail-value">-</div>
+                    </div>
+                </div>
+
+                <div class="detail-section-title">交易資訊</div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">客戶</div>
+                        <div id="dCustomer" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">數量</div>
+                        <div id="dQuantity" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">金額</div>
+                        <div id="dAmount" class="detail-value">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">購買時間</div>
+                        <div id="dPurchaseTime" class="detail-value">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            if (confirm('確定要登出嗎？')) {
+                alert('已登出，返回首頁');
+                location.href = '../../index.html';
+            }
+        }
+
+        // 快速核銷功能
+        function quickVerify(orderId) {
+            if (confirm(`確定要核銷訂單 ${orderId} 嗎？`)) {
+                // 模擬核銷過程
+                const row = event.target.closest('tr');
+                const statusCell = row.querySelector('.status-badge');
+                const verifyTimeCell = row.cells[7];
+                const actionsCell = row.cells[8];
+                
+                // 更新狀態
+                statusCell.textContent = '已核銷';
+                statusCell.className = 'status-badge status-verified';
+                
+                // 更新核銷時間
+                const now = new Date();
+                verifyTimeCell.textContent = now.toLocaleString('zh-TW', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // 更新操作按鈕
+                actionsCell.innerHTML = `<button class="action-btn btn-view" onclick="viewOrderDetail('${orderId}')">詳情</button>`;
+                
+                // 更新統計數據
+                updateSummaryStats();
+                
+                alert(`訂單 ${orderId} 核銷成功！`);
+            }
+        }
+
+        // 查看訂單詳情：從當列讀取資料並顯示 Modal
+        function viewOrderDetail(orderId) {
+            const btn = event && event.target ? event.target : null;
+            const row = btn ? btn.closest('tr') : null;
+            if (!row) return;
+
+            // 擷取資料
+            const orderIdText = (row.querySelector('.order-id')?.textContent || `#${orderId}`).trim();
+            const productName = row.querySelector('.product-name')?.textContent || '-';
+            const productCode = row.querySelector('.product-code')?.textContent.replace('商品代碼:', '').trim() || '-';
+            const customer = row.cells[2]?.textContent.trim() || '-';
+            const quantity = row.cells[3]?.textContent.trim() || '-';
+            const amount = row.querySelector('.amount')?.textContent.trim() || '-';
+            const purchaseTime = row.cells[5]?.textContent.trim() || '-';
+            const status = row.querySelector('.status-badge')?.textContent.trim() || '-';
+            const verifyTime = row.cells[7]?.textContent.trim() || '-';
+
+            // 填入 Modal
+            document.getElementById('dOrderId').textContent = orderIdText;
+            document.getElementById('dProductName').textContent = productName;
+            document.getElementById('dProductCode').textContent = productCode;
+            document.getElementById('dCustomer').textContent = customer;
+            document.getElementById('dQuantity').textContent = quantity;
+            document.getElementById('dAmount').textContent = amount;
+            document.getElementById('dPurchaseTime').textContent = purchaseTime;
+            document.getElementById('dStatus').textContent = status;
+            document.getElementById('dVerifyTime').textContent = verifyTime;
+
+            openDetailModal();
+        }
+
+        function openDetailModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal) modal.style.display = 'flex';
+            document.addEventListener('keydown', escCloseDetailModal);
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal) modal.style.display = 'none';
+            document.removeEventListener('keydown', escCloseDetailModal);
+        }
+
+        function escCloseDetailModal(e) {
+            if (e.key === 'Escape') closeDetailModal();
+        }
+
+        // 更新統計摘要
+        function updateSummaryStats() {
+            // 計算目前的統計數據
+            const rows = document.querySelectorAll('#salesTableBody tr');
+            let pendingAmount = 0;
+            let verifiedAmount = 0;
+            let pendingCount = 0;
+            let verifiedCount = 0;
+            
+            rows.forEach(row => {
+                const status = row.querySelector('.status-badge').textContent;
+                const amountText = row.querySelector('.amount').textContent;
+                const amount = parseInt(amountText.replace(/[^\d]/g, ''));
+                
+                if (status === '待核銷') {
+                    pendingAmount += amount;
+                    pendingCount++;
+                } else if (status === '已核銷') {
+                    verifiedAmount += amount;
+                    verifiedCount++;
+                }
+            });
+            
+            // 更新顯示
+            const summaryCards = document.querySelectorAll('.summary-card');
+            if (summaryCards.length >= 2) {
+                summaryCards[0].querySelector('.summary-amount').textContent = `NT$ ${pendingAmount.toLocaleString()}`;
+                summaryCards[0].querySelector('.summary-detail').textContent = `${pendingCount} 筆訂單待核銷`;
+                
+                summaryCards[1].querySelector('.summary-amount').textContent = `NT$ ${verifiedAmount.toLocaleString()}`;
+                summaryCards[1].querySelector('.summary-detail').textContent = `${verifiedCount} 筆訂單已核銷`;
+                
+                // 更新核銷率
+                const totalCount = pendingCount + verifiedCount;
+                const verificationRate = totalCount > 0 ? ((verifiedCount / totalCount) * 100).toFixed(1) : 0;
+                summaryCards[2].querySelector('.summary-amount').textContent = `${verificationRate}%`;
+            }
+        }
+
+        // 篩選功能
+        function applyFilters() {
+            const productFilter = document.getElementById('productFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const timeFilter = document.getElementById('timeFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            const rows = document.querySelectorAll('#salesTableBody tr');
+            
+            rows.forEach(row => {
+                let show = true;
+                
+                // 狀態篩選
+                if (statusFilter) {
+                    const status = row.querySelector('.status-badge').textContent;
+                    if (statusFilter === 'verified' && status !== '已核銷') show = false;
+                    if (statusFilter === 'pending' && status !== '待核銷') show = false;
+                    if (statusFilter === 'expired' && status !== '已過期') show = false;
+                }
+                
+                // 搜尋篩選
+                if (searchTerm) {
+                    const orderId = row.querySelector('.order-id').textContent.toLowerCase();
+                    const customer = row.cells[2].textContent.toLowerCase();
+                    const productName = row.querySelector('.product-name').textContent.toLowerCase();
+                    
+                    if (!orderId.includes(searchTerm) && 
+                        !customer.includes(searchTerm) && 
+                        !productName.includes(searchTerm)) {
+                        show = false;
+                    }
+                }
+                
+                row.style.display = show ? '' : 'none';
+            });
+            
+            // 更新顯示的記錄數
+            const visibleRows = document.querySelectorAll('#salesTableBody tr:not([style*="display: none"])').length;
+            document.querySelector('.pagination-info').textContent = `顯示 ${visibleRows} 筆記錄`;
+        }
+
+        // 清除篩選
+        function clearFilters() {
+            document.getElementById('productFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('timeFilter').value = '30';
+            document.getElementById('searchInput').value = '';
+            
+            // 顯示所有行
+            document.querySelectorAll('#salesTableBody tr').forEach(row => {
+                row.style.display = '';
+            });
+            
+            // 重置分頁資訊
+            document.querySelector('.pagination-info').textContent = '第 1 頁，共 15 頁 (共 874 筆記錄)';
+        }
+
+        // 匯出資料
+        function exportSalesData() {
+            alert('匯出銷售資料功能開發中...\n\n將支援 Excel、CSV 格式匯出');
+        }
+
+        // 重新整理資料
+        function refreshSalesData() {
+            alert('重新整理完成！\n\n已更新最新的銷售資料');
+            updateSummaryStats();
+        }
+
+        // 分頁功能
+        function previousPage() {
+            alert('上一頁功能開發中...');
+        }
+
+        function nextPage() {
+            alert('下一頁功能開發中...');
+        }
+
+        // 搜尋輸入即時篩選
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    if (this.value.length >= 2 || this.value.length === 0) {
+                        applyFilters();
+                    }
+                });
+            }
+            
+            // 初始化統計數據
+            updateSummaryStats();
+        });
+    </script>
+</body>
+</html>

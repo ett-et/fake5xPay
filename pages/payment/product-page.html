@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>線上課程報名 - 5xPay收款頁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .payment-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .logout-button {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .course-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .course-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .course-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features-list li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .features-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .price-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .price-label {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 0.5rem;
+        }
+
+        .price-note {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .payment-form {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .payment-method:hover,
+        .payment-method.selected {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .method-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .method-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .pay-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .pay-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .security-info {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .security-info .icon {
+            color: #28a745;
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .back-link a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .course-info {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .course-title {
+                font-size: 1.5rem;
+            }
+
+            .price {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="payment-card">
+            <div class="header">
+                <button class="logout-button" id="logout-button" style="display: none;">登出</button>
+                <div class="logo">5xPay 收款頁</div>
+                <h1 class="course-title">Python程式設計基礎課程</h1>
+                <p class="course-subtitle">從零開始學習Python，打造程式設計基礎</p>
+            </div>
+
+            <div class="content">
+                <div class="course-info">
+                    <div class="info-section">
+                        <h3>課程資訊</h3>
+                        <div class="info-item">
+                            <span class="info-label">課程時長</span>
+                            <span class="info-value">8週 (16小時)</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">上課方式</span>
+                            <span class="info-value">線上直播+錄影</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">開課日期</span>
+                            <span class="info-value">2024年2月15日</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">講師</span>
+                            <span class="info-value">張教授</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">證書</span>
+                            <span class="info-value">完課證明</span>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>課程內容</h3>
+                        <ul class="features-list">
+                            <li>Python基礎語法</li>
+                            <li>變數與資料型態</li>
+                            <li>條件判斷與迴圈</li>
+                            <li>函數與模組</li>
+                            <li>檔案處理</li>
+                            <li>錯誤處理</li>
+                            <li>實作專題</li>
+                            <li>Q&A與作業批改</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-label">課程費用</div>
+                    <div class="price">NT$ 3,500</div>
+                    <div class="price-note">早鳥優惠價 (原價 NT$ 4,500)</div>
+                </div>
+
+                <div id="login-section">
+                    <button type="button" class="pay-button" id="login-button">登入以付款</button>
+                </div>
+
+                <div class="payment-form" id="payment-section" style="display: none;">
+                    <h3 class="form-title">報名資訊</h3>
+                    
+                    <form id="paymentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentName">學員姓名 *</label>
+                                <input type="text" id="studentName" name="studentName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="studentPhone">聯絡電話 *</label>
+                                <input type="tel" id="studentPhone" name="studentPhone" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="studentEmail">電子郵件 *</label>
+                            <input type="email" id="studentEmail" name="studentEmail" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="experience">程式經驗</label>
+                                <select id="experience" name="experience">
+                                    <option value="beginner">完全新手</option>
+                                    <option value="some">有一些基礎</option>
+                                    <option value="intermediate">中等程度</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="motivation">學習動機</label>
+                                <select id="motivation" name="motivation">
+                                    <option value="career">職涯發展</option>
+                                    <option value="interest">個人興趣</option>
+                                    <option value="project">專案需求</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>付款方式</label>
+                            <div class="payment-methods">
+                                <div class="payment-method selected" data-method="5xpay">
+                                    <div class="method-icon">💳</div>
+                                    <div class="method-name">5xPay錢包</div>
+                                </div>
+                                <div class="payment-method" data-method="credit">
+                                    <div class="method-icon">💎</div>
+                                    <div class="method-name">信用卡</div>
+                                </div>
+                                <div class="payment-method" data-method="atm">
+                                    <div class="method-icon">🏦</div>
+                                    <div class="method-name">ATM轉帳</div>
+                                </div>
+                                <div class="payment-method" data-method="convenience">
+                                    <div class="method-icon">🏪</div>
+                                    <div class="method-name">超商付款</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="pay-button" id="pay-now-button">
+                            立即報名並付款 NT$ 3,500
+                        </button>
+
+                        <div class="security-info">
+                            <span class="icon">🔒</span>
+                            此付款頁面受SSL加密保護，您的資料安全無虞
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="../../index.html">← 返回首頁</a>
+        </div>
+    </div>
+
+    <script>
+        const loginButton = document.getElementById('login-button');
+        const logoutButton = document.getElementById('logout-button');
+        const loginSection = document.getElementById('login-section');
+        const paymentSection = document.getElementById('payment-section');
+        const payNowButton = document.getElementById('pay-now-button');
+
+        // 登入
+        loginButton.addEventListener('click', function() {
+            loginSection.style.display = 'none';
+            paymentSection.style.display = 'block';
+            logoutButton.style.display = 'block';
+        });
+
+        // 登出
+        logoutButton.addEventListener('click', function() {
+            loginSection.style.display = 'block';
+            paymentSection.style.display = 'none';
+            logoutButton.style.display = 'none';
+        });
+
+        // 付款方式選擇
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                document.querySelector('.payment-method.selected').classList.remove('selected');
+                this.classList.add('selected');
+            });
+        });
+
+        // 表單提交
+        payNowButton.addEventListener('click', function() {
+            const form = document.getElementById('paymentForm');
+            const formData = new FormData(form);
+            const selectedMethod = document.querySelector('.payment-method.selected').dataset.method;
+            
+            const studentName = formData.get('studentName');
+            const studentEmail = formData.get('studentEmail');
+            const studentPhone = formData.get('studentPhone');
+            
+            if (!studentName || !studentEmail || !studentPhone) {
+                alert('請填寫所有必填欄位');
+                return;
+            }
+            
+            // 模擬付款處理
+            const methodNames = {
+                '5xpay': '5xPay錢包',
+                'credit': '信用卡',
+                'atm': 'ATM轉帳',
+                'convenience': '超商付款'
+            };
+            
+            // 模擬付款處理完成，導向成功頁面
+            location.href = './payment-success.html';
+        });
+
+        // 頁面載入動畫
+        window.addEventListener('load', function() {
+            document.querySelector('.payment-card').style.opacity = '1';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>廠商註冊 - 5xPay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 3rem;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeInUp 0.8s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #999;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .strength-weak { color: #ff4757; }
+        .strength-medium { color: #ffa726; }
+        .strength-strong { color: #2ed573; }
+
+        .checkbox-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            color: #666;
+            cursor: pointer;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 0.2rem;
+        }
+
+        .checkbox-group a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .checkbox-group a:hover {
+            text-decoration: underline;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .register-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+            color: #666;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-link {
+            text-align: center;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-home:hover {
+            transform: translateX(-5px);
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .back-home {
+                position: static;
+                margin-bottom: 2rem;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="../../index.html" class="back-home">
+        ← 返回首頁
+    </a>
+
+    <div class="register-container">
+        <div class="logo">
+            <h1>5xPay</h1>
+            <p>廠商註冊</p>
+        </div>
+
+        <form id="merchantRegisterForm">
+            <div class="form-group">
+                <label for="companyName">公司名稱 *</label>
+                <input type="text" id="companyName" name="companyName" placeholder="請輸入公司名稱" required>
+                <div class="error-message" id="companyNameError"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contactName">聯絡人姓名 *</label>
+                    <input type="text" id="contactName" name="contactName" placeholder="請輸入聯絡人姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactTitle">職稱</label>
+                    <input type="text" id="contactTitle" name="contactTitle" placeholder="請輸入職稱">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">電子郵件 *</label>
+                <input type="email" id="email" name="email" placeholder="請輸入電子郵件" required>
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">聯絡電話 *</label>
+                    <input type="tel" id="phone" name="phone" placeholder="請輸入聯絡電話" required>
+                </div>
+                <div class="form-group">
+                    <label for="businessType">業務類型 *</label>
+                    <select id="businessType" name="businessType" required>
+                        <option value="">請選擇業務類型</option>
+                        <option value="retail">零售業</option>
+                        <option value="restaurant">餐飲業</option>
+                        <option value="ecommerce">電子商務</option>
+                        <option value="service">服務業</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="taxId">統一編號 *</label>
+                <input type="text" id="taxId" name="taxId" placeholder="請輸入8位數統一編號" required maxlength="8">
+                <div class="error-message" id="taxIdError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密碼 *</label>
+                <div class="password-container">
+                    <input type="password" id="password" name="password" placeholder="請輸入密碼（至少8個字元）" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password')">👁️</button>
+                </div>
+                <div class="password-strength" id="passwordStrength"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">確認密碼 *</label>
+                <div class="password-container">
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="請再次輸入密碼" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
+                </div>
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
+                    我同意 <a href="#" target="_blank">服務條款</a> 和 <a href="#" target="_blank">隱私政策</a>
+                </label>
+            </div>
+
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="agreeMarketing" name="agreeMarketing">
+                    我同意接收5xPay的行銷資訊和優惠通知
+                </label>
+            </div>
+
+            <button type="submit" class="register-btn" id="registerBtn">註冊帳號</button>
+        </form>
+
+        <div class="divider">
+            <span>或</span>
+        </div>
+
+        <div class="login-link">
+            <p>已經有帳號了？ <a href="merchant-login.html">立即登入</a></p>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId) {
+            const passwordInput = document.getElementById(fieldId);
+            const toggleBtn = passwordInput.nextElementSibling;
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            const strengthElement = document.getElementById('passwordStrength');
+            let strength = 0;
+            let message = '';
+
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            switch (strength) {
+                case 0:
+                case 1:
+                    message = '密碼強度：弱';
+                    strengthElement.className = 'password-strength strength-weak';
+                    break;
+                case 2:
+                case 3:
+                    message = '密碼強度：中等';
+                    strengthElement.className = 'password-strength strength-medium';
+                    break;
+                case 4:
+                case 5:
+                    message = '密碼強度：強';
+                    strengthElement.className = 'password-strength strength-strong';
+                    break;
+            }
+
+            strengthElement.textContent = message;
+        }
+
+        function validateTaxId(taxId) {
+            if (!/^\d{8}$/.test(taxId)) {
+                return false;
+            }
+
+            const weights = [1, 2, 1, 2, 1, 2, 4, 1];
+            let sum = 0;
+
+            for (let i = 0; i < 8; i++) {
+                let product = parseInt(taxId[i]) * weights[i];
+                sum += Math.floor(product / 10) + (product % 10);
+            }
+
+            return sum % 10 === 0;
+        }
+
+        document.getElementById('password').addEventListener('input', function(e) {
+            checkPasswordStrength(e.target.value);
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = e.target.value;
+            const errorElement = document.getElementById('confirmPasswordError');
+
+            if (confirmPassword && password !== confirmPassword) {
+                errorElement.textContent = '密碼不一致';
+                errorElement.style.display = 'block';
+            } else {
+                errorElement.style.display = 'none';
+            }
+        });
+
+        document.getElementById('taxId').addEventListener('input', function(e) {
+            const taxId = e.target.value;
+            const errorElement = document.getElementById('taxIdError');
+
+            if (taxId && !validateTaxId(taxId)) {
+                errorElement.textContent = '統一編號格式錯誤';
+                errorElement.style.display = 'block';
+            } else {
+                errorElement.style.display = 'none';
+            }
+        });
+
+        document.getElementById('merchantRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            if (!data.agreeTerms) {
+                alert('請同意服務條款和隱私政策');
+                return;
+            }
+
+            if (data.password !== data.confirmPassword) {
+                alert('密碼不一致');
+                return;
+            }
+
+            if (!validateTaxId(data.taxId)) {
+                alert('統一編號格式錯誤');
+                return;
+            }
+
+            alert('註冊成功！跳轉到廠商管理後台');
+            location.href = '../merchant/merchant-dashboard.html';
+        });
+    </script>
+</body>
+</html>

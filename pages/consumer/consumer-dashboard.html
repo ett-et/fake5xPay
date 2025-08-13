@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的帳戶 - 5xPay消費者</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-welcome {
+            color: white;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+            border-bottom: 2px solid #ff6b6b;
+            padding-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .recent-section {
+            margin-bottom: 3rem;
+        }
+
+        /* 我的票券（清單 + 篩選 + 模態框） */
+        .voucher-toolbar { display:flex; gap:12px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:16px; }
+        .voucher-filters { display:flex; gap:8px; flex-wrap:wrap; }
+        .chip-btn { padding:8px 14px; border-radius:999px; border:1px solid #ffd0cc; background:#fff; cursor:pointer; font-size:0.9rem; color:#ee5a24; transition:.2s; }
+        .chip-btn:hover { background:#fff2f0; }
+        .chip-btn.active { background:#ff6b6b; color:#fff; border-color:#ff6b6b; }
+        .voucher-search { display:flex; gap:8px; align-items:center; }
+        .voucher-search input { padding:10px 12px; border:1px solid #e0e0e0; border-radius:10px; min-width:220px; }
+        .voucher-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:18px; }
+        .voucher-card { border:2px solid #e0e0e0; border-radius:15px; padding:18px; background:#fff; display:flex; flex-direction:column; gap:10px; transition:.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.04); }
+        .voucher-card:hover { border-color:#ff6b6b; box-shadow: 0 10px 20px rgba(255,107,107,0.12); transform: translateY(-2px); }
+        .voucher-title { font-weight:700; color:#333; }
+        .voucher-meta { color:#666; font-size:0.9rem; }
+        .voucher-actions { display:flex; gap:8px; margin-top:auto; }
+        .btn-sm { padding:8px 12px; border-radius:10px; border:1px solid #e0e0e0; background:#fff; cursor:pointer; transition:.2s; }
+        .btn-sm:hover { border-color:#ff6b6b; color:#ee5a24; }
+        .btn-sm.primary { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); color:#fff; border-color:transparent; }
+        .btn-sm.primary[disabled] { background:#f3f4f6; color:#9ca3af; border-color:#e5e7eb; cursor:not-allowed; }
+        .badge-status { padding:4px 8px; border-radius:999px; font-size:0.8rem; border:1px solid #eee; }
+        .badge-active { background:#e7f9ef; color:#0f8a47; border-color:#c8f1db; }
+        .badge-used { background:#f3f4f6; color:#6b7280; }
+        .badge-expired { background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+        .progress { width:100%; height:8px; background:#f3f4f6; border-radius:999px; overflow:hidden; }
+        .progress-bar { height:100%; width:0; background: linear-gradient(90deg, #ff6b6b, #ee5a24); transition: width .3s; }
+        /* Modal */
+        .modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:1000; }
+        .modal.open { display:flex; }
+        .modal-card { width:min(92vw, 420px); background:#fff; color:#333; border-radius:16px; box-shadow:0 20px 40px rgba(0,0,0,.2); overflow:hidden; }
+        .modal-head { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #f0f0f0; background:linear-gradient(135deg, #fffcfb, #fff); }
+        .modal-title { font-weight:700; font-size:1.1rem; color:#333; }
+        .modal-close { background:#fff; border:1px solid #ffd0cc; color:#ee5a24; border-radius:8px; padding:6px 10px; cursor:pointer; }
+        .qr-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px; }
+        .qr-code { width:220px; height:220px; display:grid; place-items:center; border:1px dashed #e5e7eb; border-radius:10px; }
+        .qr-meta { font-family: ui-monospace, Menlo, Consolas, monospace; color:#555; font-size:0.95rem; word-break:break-all; text-align:center; }
+        .modal-actions { display:flex; gap:8px; justify-content:center; padding:0 16px 16px; }
+        .toast { position:fixed; bottom:20px; right:20px; background:#333; color:#fff; padding:10px 12px; border-radius:8px; opacity:0; transform:translateY(8px); transition:.2s; }
+        .toast.show { opacity:1; transform:translateY(0); }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .view-all-btn {
+            color: #ff6b6b;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #ff6b6b;
+            transition: all 0.3s ease;
+        }
+
+        .view-all-btn:hover {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .order-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .order-item {
+            background: white;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .order-item:hover {
+            background: #f8f9fa;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .order-image {
+            width: 60px;
+            height: 60px;
+            background: #e9ecef;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .order-details h4 {
+            margin-bottom: 0.3rem;
+            color: #333;
+        }
+
+        .order-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .order-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        
+
+        .status-processing {
+            background: #cce7ff;
+            color: #004085;
+        }
+
+        .order-price {
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .action-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            border-color: #ff6b6b;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.1);
+        }
+
+        .action-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ff6b6b;
+        }
+
+        .action-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .action-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        
+
+        /* 我的訂單（清單 + 篩選 + 明細展開） */
+        .orders-toolbar { display:flex; gap:12px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin: 10px 0 18px; }
+        .orders-filters { display:flex; gap:8px; flex-wrap:wrap; }
+        .orders-search input { padding:10px 12px; border:1px solid #e0e0e0; border-radius:10px; min-width:220px; }
+        .orders-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+        .order-card { background:#fff; border:2px solid #e0e0e0; border-radius:15px; padding:16px; transition:.2s; }
+        .order-card:hover { border-color:#ff6b6b; box-shadow: 0 10px 20px rgba(255,107,107,0.08); }
+        .order-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+        .order-id { font-weight:700; color:#333; }
+        .order-sub { color:#666; font-size:0.9rem; }
+        .order-actions { display:flex; gap:8px; }
+        .order-items { margin-top:10px; border-top:1px dashed #eee; padding-top:10px; display:none; }
+        .order-item-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; }
+        .order-item-left { display:flex; gap:10px; align-items:center; }
+        .order-item-icon { width:36px; height:36px; display:grid; place-items:center; background:#f3f4f6; border-radius:8px; }
+        .order-total { font-weight:700; color:#ff6b6b; }
+        .btn-xs { padding:8px 12px; border-radius:10px; border:1px solid #e0e0e0; background:#fff; cursor:pointer; transition:.2s; }
+        .btn-xs:hover { border-color:#ff6b6b; color:#ee5a24; }
+        .chip-btn.order { padding:8px 14px; border-radius:999px; border:1px solid #ffd0cc; background:#fff; cursor:pointer; font-size:0.9rem; color:#ee5a24; transition:.2s; }
+        .chip-btn.order:hover { background:#fff2f0; }
+        .chip-btn.order.active { background:#ff6b6b; color:#fff; border-color:#ff6b6b; }
+        .status-cancelled { background:#ffe4e6; color:#9f1239; padding:0.3rem 0.8rem; border-radius:20px; font-size:0.8rem; font-weight:700; }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .order-status {
+                align-items: flex-start;
+            }
+
+            .nav-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">5xPay消費者</div>
+            <div class="nav-actions">
+                <span class="user-welcome">歡迎，王小明</span>
+                <button class="logout-btn" onclick="logout()">登出</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active" data-section="overview">🏠 總覽</a></li>
+                    <li><a href="#" data-section="orders">📦 我的訂單</a></li>
+                    <li><a href="#" data-section="vouchers">💳 我的票卷</a></li>
+                    <li><a href="#" data-section="settings">⚙️ 帳戶設定</a></li>
+
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <h1 class="page-title">帳戶總覽</h1>
+
+                <!-- 總覽區塊 -->
+                <section id="overviewSection">
+                </section>
+
+                <!-- 我的票券區塊 -->
+                <section id="vouchersSection" style="display:none">
+                  <div class="voucher-toolbar">
+                    <div class="voucher-filters">
+                      <button class="chip-btn active" data-filter="active">可使用</button>
+                      <button class="chip-btn" data-filter="used">已使用</button>
+                      <button class="chip-btn" data-filter="expired">已過期</button>
+                    </div>
+                    <div class="voucher-search">
+                      <input type="text" id="voucherSearch" placeholder="搜尋票券或序號..." />
+                    </div>
+                  </div>
+                  <div id="voucherEmpty" style="display:none; color:#666; text-align:center; padding:20px 0">目前無符合條件的票券</div>
+                  <div class="voucher-grid" id="voucherGrid"></div>
+                </section>
+
+                <!-- 我的訂單區塊 -->
+                <section id="ordersSection" style="display:none">
+                  <div class="orders-toolbar">
+                    <div class="orders-filters">
+                      <button class="chip-btn order active" data-ofilter="all">全部</button>
+                      <button class="chip-btn order" data-ofilter="processing">處理中</button>
+                      
+                      <button class="chip-btn order" data-ofilter="cancelled">已取消</button>
+                    </div>
+                    <div class="orders-search">
+                      <input type="text" id="orderSearch" placeholder="搜尋訂單編號或品項..." />
+                    </div>
+                  </div>
+                  <div id="ordersEmpty" style="display:none; color:#666; text-align:center; padding:20px 0">目前沒有符合條件的訂單</div>
+                  <div class="orders-grid" id="ordersGrid"></div>
+                </section>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">15</div>
+                        <div class="stat-label">總訂單數</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-number">28</div>
+                        <div class="stat-label">收藏商品</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">5</div>
+                        <div class="stat-label">可用優惠券</div>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <div class="section-header">
+                        <h2 class="section-title">最近訂單</h2>
+                        <a href="#" class="view-all-btn">查看全部</a>
+                    </div>
+
+                    <div class="order-list">
+                        <div class="order-item">
+                            <div class="order-info">
+                                <div class="order-image">📱</div>
+                                <div class="order-details">
+                                    <h4>iPhone 15 Pro 128GB</h4>
+                                    <p>訂單編號：5XP202401150001</p>
+                                    <p>下單時間：2024/01/15 14:30</p>
+                                </div>
+                            </div>
+                            <div class="order-status">
+                                <span class="order-price">NT$ 35,900</span>
+                            </div>
+                        </div>
+
+                        <div class="order-item">
+                            <div class="order-info">
+                                <div class="order-image">🎧</div>
+                                <div class="order-details">
+                                    <h4>AirPods Pro (第3代)</h4>
+                                    <p>訂單編號：5XP202401120002</p>
+                                    <p>下單時間：2024/01/12 09:15</p>
+                                </div>
+                            </div>
+                            <div class="order-status">
+                                <span class="order-price">NT$ 7,490</span>
+                            </div>
+                        </div>
+
+                        <div class="order-item">
+                            <div class="order-info">
+                                <div class="order-image">⌚</div>
+                                <div class="order-details">
+                                    <h4>Apple Watch Series 9</h4>
+                                    <p>訂單編號：5XP202401100003</p>
+                                    <p>下單時間：2024/01/10 16:45</p>
+                                </div>
+                            </div>
+                            <div class="order-status">
+                                <span class="status-badge status-processing">處理中</span>
+                                <span class="order-price">NT$ 12,900</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-section">
+                    <div class="section-header">
+                        <h2 class="section-title">快速操作</h2>
+                    </div>
+
+                    <div class="quick-actions">
+                        <div class="action-card" onclick="location.href='../payment/product-page.html'">
+                            <div class="action-icon">🛒</div>
+                            <div class="action-title">繼續購物</div>
+                            <div class="action-desc">瀏覽更多精選商品</div>
+                        </div>
+
+                        
+
+                        <div class="action-card">
+                            <div class="action-icon">💬</div>
+                            <div class="action-title">客服諮詢</div>
+                            <div class="action-desc">有問題隨時聯繫我們</div>
+                        </div>
+
+                        <div class="action-card">
+                            <div class="action-icon">🎁</div>
+                            <div class="action-title">優惠活動</div>
+                            <div class="action-desc">查看最新優惠資訊</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div class="modal" id="qrModal" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <div class="modal-title" id="qrTitle">票券 QR Code</div>
+          <button class="modal-close" id="qrClose">關閉</button>
+        </div>
+        <div class="qr-wrap">
+          <div class="qr-code" id="qrCode">載入中...</div>
+          <div class="qr-meta" id="qrText"></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-sm" id="btnCopy">複製序號</button>
+          <button class="btn-sm" id="btnRefresh">重新產生</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function logout() {
+            if (confirm('確定要登出嗎？')) {
+                alert('已登出，返回首頁');
+                location.href = '../../index.html';
+            }
+        }
+
+        // 簡易 toast
+        function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1500); }
+
+        // 票券資料（同品項多張）示例，可改由 API 注入
+        // 每個 bundle 代表一次品項的購買集合（含多張券碼）
+        const voucherBundles = [
+          {
+            productId: 'carrefour-1000',
+            title: '家樂福 1000 元電子禮券',
+            merchant: '家樂福',
+            expireAt: '2025-12-31',
+            codes: [
+              { code:'CRF-1000-AB12CD34', used:false },
+              { code:'CRF-1000-EF56GH78', used:true, usedAt:'2025-06-01 12:30' },
+              { code:'CRF-1000-IJ90KL12', used:false },
+              { code:'CRF-1000-MN34OP56', used:true, usedAt:'2025-07-20 18:05' },
+              { code:'CRF-1000-QR78ST90', used:false },
+              { code:'CRF-1000-AA11BB22', used:false },
+              { code:'CRF-1000-CC33DD44', used:false },
+              { code:'CRF-1000-EE55FF66', used:false },
+              { code:'CRF-1000-GG77HH88', used:false },
+              { code:'CRF-1000-II99JJ00', used:false },
+            ]
+          },
+          {
+            productId: 'movie-200',
+            title: '電影票抵用券 $200',
+            merchant: 'XX 影城',
+            expireAt: '2024-12-31',
+            codes: [ { code:'MOV-NTD200-9988ZZ', used:false } ]
+          }
+        ];
+
+        // 側邊欄切換 + 顯示對應區塊
+        const sections = { overview: document.getElementById('overviewSection'), vouchers: document.getElementById('vouchersSection'), orders: document.getElementById('ordersSection') };
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+          link.addEventListener('click', function(e){
+            e.preventDefault();
+            document.querySelector('.sidebar-menu a.active')?.classList.remove('active');
+            this.classList.add('active');
+            const title = this.textContent.trim();
+            document.querySelector('.page-title').textContent = title.substring(2);
+            const sec = this.dataset.section;
+            if(sec==='vouchers'){
+              sections.overview.style.display='none';
+              sections.orders.style.display='none';
+              sections.vouchers.style.display='block';
+              renderVouchers();
+            } else if(sec==='orders') {
+              sections.overview.style.display='none';
+              sections.vouchers.style.display='none';
+              sections.orders.style.display='block';
+              renderOrders();
+            } else if(sec==='overview') {
+              sections.vouchers.style.display='none';
+              sections.orders.style.display='none';
+              sections.overview.style.display='block';
+            } else {
+              sections.vouchers.style.display='none';
+              sections.orders.style.display='none';
+              sections.overview.style.display='block';
+              alert('此分頁功能開發中');
+            }
+          });
+        });
+
+        // 票券清單渲染（以 bundle 為單位）
+        const grid = document.getElementById('voucherGrid');
+        const empty = document.getElementById('voucherEmpty');
+        let currentFilter = 'active';
+        function bundleStatus(b){
+          const now = new Date();
+          const expired = b.expireAt && new Date(b.expireAt) < now;
+          const total = b.codes.length;
+          const used = b.codes.filter(c=>c.used).length;
+          if(expired) return 'expired';
+          if(used >= total) return 'used';
+          return 'active';
+        }
+        function usageFractions(b){
+          const total = b.codes.length;
+          const usedCount = b.codes.filter(c=>c.used).length;
+          return Array.from({length: usedCount}, (_,i)=> `${i+1}/${total}`);
+        }
+        function renderVouchers(){
+          document.querySelectorAll('.chip-btn').forEach(btn=>{
+            btn.onclick = () => { document.querySelector('.chip-btn.active')?.classList.remove('active'); btn.classList.add('active'); currentFilter = btn.dataset.filter; renderVouchers(); };
+          });
+          const q = (document.getElementById('voucherSearch').value||'').trim().toLowerCase();
+          const list = voucherBundles.filter(b=>{
+            const st = bundleStatus(b);
+            const matchesFilter = currentFilter ? st===currentFilter : true;
+            const matchesQuery = !q || b.title.toLowerCase().includes(q) || b.merchant?.toLowerCase().includes(q) || b.codes.some(c=>c.code.toLowerCase().includes(q));
+            return matchesFilter && matchesQuery;
+          });
+          grid.innerHTML='';
+          if(!list.length){ empty.style.display='block'; return; } else { empty.style.display='none'; }
+          list.forEach(b=>{
+            const total = b.codes.length;
+            const used = b.codes.filter(c=>c.used).length;
+            const remain = total - used;
+            const st = bundleStatus(b);
+            const badgeCls = st==='active'?'badge-active':(st==='used'?'badge-used':'badge-expired');
+            const statusText = st==='active'?'可使用':(st==='used'?'已使用完':'已過期');
+            const usedList = usageFractions(b).join('、') || '—';
+
+            const card = document.createElement('div');
+            card.className='voucher-card';
+            card.innerHTML = `
+              <div class=\"voucher-title\">${escapeHtml(b.title)}</div>
+              <div class=\"voucher-meta\">商家：${escapeHtml(b.merchant||'-')}　到期日：${escapeHtml(b.expireAt||'-')}</div>
+              <div><span class=\"badge-status ${badgeCls}\">${statusText}</span>　<span class=\"voucher-meta\">已使用 ${used} / ${total}（剩餘 ${remain}）</span></div>
+              <div class=\"voucher-meta\">使用紀錄：${usedList}</div>
+              <div class=\"voucher-actions\">
+                ${remain>0 ? '<button class=\\"btn-sm primary\\" data-show>出示 QRCode</button>' : ''}
+                <button class=\"btn-sm\" data-toggle>展開序號</button>
+              </div>
+              <div class=\"voucher-meta\" style=\"display:none; border-top:1px dashed #eee; margin-top:8px; padding-top:8px\" data-list>
+                ${b.codes.map((c,i)=>{
+                  const idx = i+1;
+                  const tag = c.used ? `<span class=\\"badge-status badge-used\\">已使用</span>` : `<span class=\\"badge-status badge-active\\">可使用</span>`;
+                  const act = c.used ? '' : `<button class=\\"btn-sm\\" data-code=\\"${c.code}\\" data-qr>出示 QR</button>`;
+                  const copy = `<button class=\\"btn-sm\\" data-copy=\\"${c.code}\\">複製</button>`;
+                  const when = c.used && c.usedAt ? `（${c.usedAt}）` : '';
+                  return `<div style=\\"display:flex; align-items:center; gap:8px; justify-content:space-between; margin:6px 0\\">
+                    <div><b>#${idx}/${total}</b>　<span style=\\"font-family:ui-monospace,Menlo,Consolas\\">${c.code}</span>　${tag} ${when}</div>
+                    <div>${act}${copy}</div>
+                  </div>`;
+                }).join('')}
+              </div>
+            `;
+            // 插入進度條與最近使用
+            const headerMeta = document.createElement('div');
+            headerMeta.className = 'voucher-meta';
+            headerMeta.style.marginTop = '4px';
+            headerMeta.innerHTML = `
+              <div class=\"progress\"><div class=\"progress-bar\" style=\"width:${Math.round((used/total)*100)}%\"></div></div>
+              <div style=\"margin-top:6px\">最近使用：${recentUsageText(b) || '—'}</div>
+            `;
+            card.insertBefore(headerMeta, card.querySelector('.voucher-actions'));
+            // 綁定動作
+            const firstUnused = b.codes.find(c=>!c.used);
+            card.querySelector('[data-show]')?.addEventListener('click', ()=>{ if(firstUnused) openQrModalForCode(b, firstUnused); });
+            card.querySelector('[data-toggle]')?.addEventListener('click', (e)=>{
+              const box = card.querySelector('[data-list]'); box.style.display = box.style.display==='none' ? 'block':'none';
+              e.target.textContent = box.style.display==='none' ? '展開序號' : '收合序號';
+            });
+            card.querySelectorAll('[data-qr]')?.forEach(btn=> btn.addEventListener('click', (e)=>{
+              const code = e.currentTarget.getAttribute('data-code');
+              const codeObj = b.codes.find(x=>x.code===code);
+              if(codeObj) openQrModalForCode(b, codeObj);
+            }));
+            card.querySelectorAll('[data-copy]')?.forEach(btn=> btn.addEventListener('click', (e)=>{
+              const code = e.currentTarget.getAttribute('data-copy');
+              navigator.clipboard?.writeText(code); toast('已複製序號');
+            }));
+            grid.appendChild(card);
+          });
+        }
+        document.getElementById('voucherSearch').addEventListener('input', ()=> renderVouchers());
+        function recentUsageText(b){
+          // 依使用時間排序，顯示最近三筆：YYYY-MM-DD HH:mm (#i/total)
+          const used = b.codes
+            .map((c,i)=> ({...c, index:i+1}))
+            .filter(c=>c.used && c.usedAt)
+            .sort((a,b)=> new Date(a.usedAt) - new Date(b.usedAt));
+          if(!used.length) return '';
+          const last3 = used.slice(-3);
+          return last3.map(c=> `${c.usedAt} (#${c.index}/${b.codes.length})`).join('、');
+        }
+        function escapeHtml(s=''){return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;' }[m]));}
+
+        // QR Modal
+        const modal = document.getElementById('qrModal');
+        const qrBox = document.getElementById('qrCode');
+        const qrText = document.getElementById('qrText');
+        const qrTitle = document.getElementById('qrTitle');
+        document.getElementById('qrClose').addEventListener('click', ()=> closeQrModal());
+        document.getElementById('btnCopy').addEventListener('click', ()=>{ const t=qrText.textContent||''; navigator.clipboard?.writeText(t); toast('已複製序號'); });
+        document.getElementById('btnRefresh').addEventListener('click', ()=>{ const code = qrText.dataset.code; if(code) drawQr(code); });
+        function openQrModalForCode(bundle, codeObj){
+          qrTitle.textContent = bundle.title || '票券 QR Code';
+          qrText.textContent = codeObj.code; qrText.dataset.code = codeObj.code;
+          drawQr(codeObj.code);
+          modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+        }
+        function closeQrModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+        modal.addEventListener('click', (e)=>{ if(e.target===modal) closeQrModal(); });
+
+        // 使用 QRCode.js（若載入失敗則顯示備援提示）
+        function drawQr(code){
+          qrBox.innerHTML='';
+          const content = `5xpay://redeem?code=${encodeURIComponent(code)}`;
+          if(window.QRCode){ new QRCode(qrBox, { text: content, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); }
+          else { qrBox.textContent='無法載入 QR 產生器'; }
+        }
+
+        // 訂單資料（示例，可改接 API）
+        const orders = [
+          { id:'5XP202401150001', createdAt:'2025-07-10 14:30', status:'completed', total:35900, items:[{icon:'📱', title:'iPhone 15 Pro 128GB', qty:1, price:35900}] },
+          { id:'5XP202401120002', createdAt:'2025-07-08 09:15', status:'processing', total:7490, items:[{icon:'🎧', title:'AirPods Pro (第3代)', qty:1, price:7490}] },
+          { id:'5XP202401100003', createdAt:'2025-07-05 16:45', status:'processing', total:12900, items:[{icon:'⌚', title:'Apple Watch Series 9', qty:1, price:12900}] },
+          { id:'5XP202401050004', createdAt:'2025-06-20 11:20', status:'cancelled', total:2200, items:[{icon:'🎟️', title:'電影抵用券 $200 × 10', qty:10, price:200}] }
+        ];
+
+        // 訂單清單渲染
+        const ordersGrid = document.getElementById('ordersGrid');
+        const ordersEmpty = document.getElementById('ordersEmpty');
+        let currentOFilter = 'all';
+        function renderOrders(){
+          document.querySelectorAll('[data-ofilter]').forEach(btn=>{
+            btn.onclick = ()=>{ document.querySelector('.chip-btn.order.active')?.classList.remove('active'); btn.classList.add('active'); currentOFilter = btn.dataset.ofilter; renderOrders(); };
+          });
+          const q = (document.getElementById('orderSearch').value||'').trim().toLowerCase();
+          const list = orders.filter(o=> (currentOFilter==='all' || o.status===currentOFilter) && (!q || o.id.toLowerCase().includes(q) || o.items.some(it=> it.title.toLowerCase().includes(q))));
+          ordersGrid.innerHTML='';
+          if(!list.length){ ordersEmpty.style.display='block'; return; } else { ordersEmpty.style.display='none'; }
+          list.forEach(o=>{
+            const card = document.createElement('div');
+            card.className='order-card';
+            const badge = o.status==='processing' ? '<span class="status-badge status-processing">處理中</span>' :
+                          o.status==='cancelled' ? '<span class="status-cancelled">已取消</span>' :
+                          '';
+            const itemsText = o.items.map(i=> `${i.title} × ${i.qty}`).join('、');
+            card.innerHTML = `
+              <div class="order-head">
+                <div>
+                  <div class="order-id">訂單編號：${o.id}</div>
+                  <div class="order-sub">下單時間：${o.createdAt}　｜　${itemsText}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  ${badge}
+                  <div class="order-total">NT$ ${o.total.toLocaleString()}</div>
+                  <div class="order-actions">
+                    <button class="btn-xs" data-toggle>查看明細</button>
+                  </div>
+                </div>
+              </div>
+              <div class="order-items" data-body>
+                ${o.items.map(i=> `
+                  <div class="order-item-row">
+                    <div class="order-item-left">
+                      <div class="order-item-icon">${i.icon||'🛒'}</div>
+                      <div>
+                        <div>${i.title}</div>
+                        <div class="order-sub">單價：NT$ ${i.price.toLocaleString()}　數量：${i.qty}</div>
+                      </div>
+                    </div>
+                    <div class="order-total">NT$ ${(i.price*i.qty).toLocaleString()}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+            card.querySelector('[data-toggle]').addEventListener('click', (e)=>{
+              const body = card.querySelector('[data-body]');
+              const open = body.style.display==='block';
+              body.style.display = open?'none':'block';
+              e.currentTarget.textContent = open?'查看明細':'收合明細';
+            });
+            ordersGrid.appendChild(card);
+          });
+        }
+        document.getElementById('orderSearch').addEventListener('input', ()=> renderOrders());
+
+        // 快速操作卡片點擊效果
+        document.querySelectorAll('.action-card').forEach(card => {
+            card.addEventListener('click', function() {
+                if (!this.onclick) {
+                    const title = this.querySelector('.action-title').textContent;
+                    alert(`${title}功能開發中...`);
+                }
+            });
+        });
+
+        
+    </script>
+    <!-- 輕量 QR 產生器（CDN）；若需離線可改為內嵌程式碼 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-Md8G7D3VQW0H3v+fU2lqgK8fQz0y2nVX1zvSxj0Q7Vq8zXlC5mJQ8s4c7Zf6v6rZr5Q5dG9p3x2dCz8jH1Xr4w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帳務查詢 - 5xPay廠商後台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-welcome {
+            color: white;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            color: #666;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:nth-child(2) {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .stat-card:nth-child(3) {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+        }
+
+        .stat-card:nth-child(4) {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+            color: #333;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .revenue-btn {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 1px solid #667eea;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .revenue-btn:hover,
+        .revenue-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #cce7ff;
+            color: #004085;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .main-content {
+                order: 1;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .nav-actions {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">5xPay廠商後台</div>
+            <div class="nav-actions">
+                <span class="user-welcome">歡迎，科技公司 (王經理)</span>
+                <button class="logout-btn" onclick="logout()">登出</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="merchant-dashboard.html">📊 總覽儀表板</a></li>
+                    <li><a href="#" class="active">💰 帳務查詢</a></li>
+                    <li><a href="product-management.html">💳 收款頁管理</a></li>
+                    <li><a href="sold-products-management.html">📦 已售產品管理</a></li>
+                    <li><a href="verification.html">🔍 核銷商品</a></li>
+                    <li><a href="#">⚙️ 帳戶設定</a></li>
+                    <li><a href="#">🔧 金流設定</a></li>
+                </ul>
+            </aside>
+
+            <main class="main-content">
+                <h1 class="page-title">帳務查詢</h1>
+
+                <div class="stats-grid" style="margin-top: -0.5rem;">
+                    <div class="stat-card">
+                        <div class="stat-number" id="finGross">NT$ 0</div>
+                        <div class="stat-label">交易總額</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="finFee">NT$ 0</div>
+                        <div class="stat-label">手續費合計</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="finNet">NT$ 0</div>
+                        <div class="stat-label">可請款淨額</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="finCounts">0 筆</div>
+                        <div class="stat-label">符合筆數</div>
+                    </div>
+                </div>
+
+                <div class="table-container" style="margin: 1rem 0 1.25rem; padding: 1rem;">
+                    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <label>期間</label>
+                            <input type="date" id="finFrom" />
+                            <span>~</span>
+                            <input type="date" id="finTo" />
+                            <label style="margin-left:10px;">金流</label>
+                            <select id="finGateway">
+                                <option value="all" selected>全部</option>
+                                <option value="credit">信用卡</option>
+                                <option value="linepay">LINE Pay</option>
+                                <option value="jkopay">街口支付</option>
+                                <option value="atm">ATM 轉帳</option>
+                                <option value="cod">貨到付款</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <button class="revenue-btn active" data-sf="all">全部</button>
+                            <button class="revenue-btn" data-sf="pending">未請款</button>
+                            <button class="revenue-btn" data-sf="requested">請款中</button>
+                            <button class="revenue-btn" data-sf="settled">已請款</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="table" id="finTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="finSelectAll" /></th>
+                                <th>交易時間</th>
+                                <th>訂單編號</th>
+                                <th>金流</th>
+                                <th>金額</th>
+                                <th>手續費</th>
+                                <th>淨額</th>
+                                <th>請款狀態</th>
+                                <th>請款日/撥款日</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                    <button class="btn btn-secondary" onclick="markRequested()">批次申請請款（選取）</button>
+                    <button class="btn btn-primary" onclick="simulateSettle()">模擬撥款</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            if (confirm('確定要登出嗎？')) {
+                alert('已登出，返回首頁');
+                location.href = '../../index.html';
+            }
+        }
+
+        // 帳務資料（示例）
+        const settlements = [
+          { ts:'2025-07-20 10:02', order:'5XP202507200001', gw:'credit', amount:35900, fee:1006, status:'pending' },
+          { ts:'2025-07-20 11:18', order:'5XP202507200023', gw:'linepay', amount:2490, fee:62, status:'requested', requestedAt:'2025-07-21' },
+          { ts:'2025-07-19 16:45', order:'5XP202507190145', gw:'atm', amount:12000, fee:180, status:'settled', settledAt:'2025-07-22' },
+          { ts:'2025-07-18 09:30', order:'5XP202507180012', gw:'jkopay', amount:800, fee:16, status:'pending' },
+          { ts:'2025-07-17 21:02', order:'5XP202507170077', gw:'credit', amount:12900, fee:322, status:'requested', requestedAt:'2025-07-18' },
+          { ts:'2025-07-16 14:10', order:'5XP202507160031', gw:'cod', amount:2000, fee:0, status:'settled', settledAt:'2025-07-19' },
+        ];
+        const gwLabel = { credit:'信用卡', linepay:'LINE Pay', jkopay:'街口支付', atm:'ATM', cod:'貨到付款' };
+
+        function renderFinance(){
+          const tbody = document.querySelector('#finTable tbody');
+          const from = document.getElementById('finFrom').value;
+          const to = document.getElementById('finTo').value;
+          const gw = document.getElementById('finGateway').value;
+          const activeSf = document.querySelector('[data-sf].active');
+          const sf = activeSf ? activeSf.dataset.sf : 'all';
+          const list = settlements.filter(s=>{
+            const dt = new Date(s.ts.replace(/-/g,'/'));
+            const inFrom = !from || dt >= new Date(from);
+            const inTo = !to || dt <= new Date(to + ' 23:59:59');
+            const byGw = gw==='all' || s.gw===gw;
+            const byStatus = sf==='all' || s.status===sf;
+            return inFrom && inTo && byGw && byStatus;
+          });
+          tbody.innerHTML = list.map((s,i)=>{
+            const net = s.amount - s.fee;
+            const statusBadge = s.status==='settled'
+              ? '<span class="status-badge status-completed">已請款</span>'
+              : s.status==='requested'
+              ? '<span class="status-badge status-processing">請款中</span>'
+              : '<span class="status-badge status-pending">未請款</span>';
+            const date2 = s.status==='settled' ? (s.settledAt||'-') : (s.requestedAt||'-');
+            return `
+              <tr>
+                <td><input type="checkbox" data-row="${i}" ${s.status!=='pending'?'disabled':''} /></td>
+                <td>${s.ts}</td>
+                <td>${s.order}</td>
+                <td>${gwLabel[s.gw]||s.gw}</td>
+                <td>NT$ ${s.amount.toLocaleString()}</td>
+                <td>NT$ ${s.fee.toLocaleString()}</td>
+                <td>NT$ ${net.toLocaleString()}</td>
+                <td>${statusBadge}</td>
+                <td>${date2}</td>
+              </tr>`;
+          }).join('');
+          const gross = list.reduce((a,b)=>a+b.amount,0);
+          const fee = list.reduce((a,b)=>a+b.fee,0);
+          const net = gross - fee;
+          document.getElementById('finGross').textContent = 'NT$ ' + gross.toLocaleString();
+          document.getElementById('finFee').textContent = 'NT$ ' + fee.toLocaleString();
+          document.getElementById('finNet').textContent = 'NT$ ' + net.toLocaleString();
+          document.getElementById('finCounts').textContent = list.length + ' 筆';
+        }
+
+        // 綁定篩選
+        document.addEventListener('change', (e)=>{
+          if(['finFrom','finTo','finGateway'].includes(e.target.id)) renderFinance();
+          if(e.target.id==='finSelectAll'){
+            document.querySelectorAll('#finTable tbody input[type="checkbox"]:not(:disabled)').forEach(c=> c.checked = e.target.checked);
+          }
+        });
+
+        document.addEventListener('click', (e)=>{
+          if(e.target.matches('[data-sf]')){
+            document.querySelector('[data-sf].active')?.classList.remove('active');
+            e.target.classList.add('active');
+            renderFinance();
+          }
+        });
+
+        function markRequested(){
+          const idxs = Array.from(document.querySelectorAll('#finTable tbody input[type="checkbox"]:checked')).map(c=> Number(c.getAttribute('data-row')));
+          if(!idxs.length){ alert('請先勾選要請款的交易'); return; }
+          idxs.forEach(i=>{ if(settlements[i] && settlements[i].status==='pending'){ settlements[i].status='requested'; settlements[i].requestedAt = new Date().toISOString().slice(0,10); }});
+          renderFinance();
+          alert('已送出請款申請（示範）');
+        }
+
+        function simulateSettle(){
+          settlements.forEach(s=>{ if(s.status==='requested'){ s.status='settled'; s.settledAt = new Date().toISOString().slice(0,10); } });
+          renderFinance();
+          alert('已模擬撥款（示範）');
+        }
+
+        // 初始化頁面
+        document.addEventListener('DOMContentLoaded', function() {
+            renderFinance();
+        });
+    </script>
+</body>
+</html>
